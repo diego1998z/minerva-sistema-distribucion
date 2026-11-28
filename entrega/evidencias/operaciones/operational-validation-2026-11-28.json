@@ -90,5 +90,44 @@
     "url": "https://github.com/diego1998z/minerva-sistema-distribucion/issues/1",
     "state": "CLOSED",
     "realIncident": false
+  },
+  "postDeploymentVerification": {
+    "verifiedDate": "2026-11-28",
+    "deploymentId": "4fba9694-8411-4ffe-b707-a8c96659086b",
+    "sourceRepository": "diego1998z/minerva-sistema-distribucion",
+    "sourceBranch": "main",
+    "database": {
+      "engine": "PostgreSQL",
+      "version": "18.7"
+    },
+    "railwayConfiguration": {
+      "rootDirectory": "/minerva",
+      "healthcheckPath": "/livez",
+      "healthcheckTimeoutSeconds": 120,
+      "restartPolicy": "ON_FAILURE",
+      "maxRestartRetries": 3
+    },
+    "healthChecks": [
+      {
+        "method": "GET",
+        "endpoint": "https://backend-production-48c8.up.railway.app/livez",
+        "statusCode": 200,
+        "requestId": "43b83f33-be4a-47b6-97c8-a798dea866da"
+      },
+      {
+        "method": "GET",
+        "endpoint": "https://backend-production-48c8.up.railway.app/readyz",
+        "statusCode": 200,
+        "requestId": "7b393fca-d2a4-46d0-a317-ce5c93db02cd"
+      }
+    ],
+    "structuredLogAttributes": [
+      "@timestamp",
+      "logger_name",
+      "thread_name",
+      "level_value"
+    ],
+    "sensitiveDataIncluded": false,
+    "deploymentLearning": "The first deployment analyzed the repository root; setting rootDirectory to /minerva selected the correct module and Dockerfile."
   }
 }

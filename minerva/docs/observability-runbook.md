@@ -18,6 +18,11 @@ cadena de causas mediante `SafeLogException`. No copian mensajes, excepciones
 suprimidas ni datos de entrada, porque podrían contener credenciales. Esto
 mantiene diagnóstico técnico sin devolver ni persistir el mensaje sensible.
 
+En el despliegue Railway verificado el 28 de noviembre de 2026, los logs se
+emitieron como JSON estructurado y expusieron los atributos técnicos
+`@timestamp`, `logger_name`, `thread_name` y `level_value`. La verificación no
+copió mensajes, identificadores personales, tokens ni valores de configuración.
+
 ## Scraping autenticado
 
 `/actuator/prometheus` requiere ADMIN y los JWT expiran. No existe todavía un

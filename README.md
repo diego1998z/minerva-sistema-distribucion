@@ -132,6 +132,9 @@ La aplicación solo está operativa cuando el arranque termina con
 
 ## Despliegue en Railway
 
+- Producción toma el código de
+  `diego1998z/minerva-sistema-distribucion@main`. El despliegue verificado
+  `4fba9694-8411-4ffe-b707-a8c96659086b` terminó correctamente.
 - Configurá **Root Directory** como `/minerva`. Railway detectará el
   `Dockerfile`; no agregues overrides de build ni de start.
 - Agregá un servicio PostgreSQL privado y definí estas variables en el servicio
@@ -146,8 +149,12 @@ La aplicación solo está operativa cuando el arranque termina con
 
   Si el servicio PostgreSQL tiene otro nombre, reemplazá `Postgres` en las
   referencias. Guardá `JWT_SECRET` como secreto y no lo incorpores al repositorio.
-- Configurá el healthcheck HTTP en `/readyz`. Railway inyecta `PORT`; no hace
-  falta definirlo manualmente.
+- Configurá el healthcheck HTTP en `/livez`, con timeout de 120 segundos, y la
+  política de reinicio `ON_FAILURE` con un máximo de 3 reintentos. Railway
+  inyecta `PORT`; no hace falta definirlo manualmente.
+- El primer intento de despliegue falló porque Railway analizó la raíz del
+  repositorio. Definir `/minerva` como directorio raíz permitió detectar el
+  `Dockerfile` y desplegar el módulo correcto.
 - Para crear el administrador inicial, desplegá primero con una sola réplica,
   `MINERVA_BOOTSTRAP_ENABLED=true` y todas las variables `MINERVA_ADMIN_*`.
   Después del alta, desactivá el bootstrap y volvé a desplegar antes de escalar.

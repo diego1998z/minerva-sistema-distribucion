@@ -86,7 +86,8 @@ Todas las figuras deben utilizar el siguiente pie:
 **Evidencia real disponible:**
 `entrega/evidencias/operaciones/VALIDACION_OPERATIVA_2026-11-28.md` y
 `entrega/evidencias/operaciones/operational-validation-2026-11-28.json`. Incluye
-el run manual exitoso, consultas `GET` sanitizadas y sus tiempos observados.
+el run manual exitoso, consultas `GET` sanitizadas, una revalidación posterior
+con `X-Request-ID` y la configuración productiva de Railway.
 
 ### FIGURA 10. GitHub Actions
 
@@ -109,6 +110,11 @@ el run manual exitoso, consultas `GET` sanitizadas y sus tiempos observados.
 - Redactar identificadores personales y no mostrar tokens ni cuerpos.
 
 **Título:** Correlación de una solicitud mediante logs JSON estructurados.
+
+**Evidencia real disponible:** la validación operativa del 28 de noviembre de
+2026 registra los atributos Railway `@timestamp`, `logger_name`, `thread_name` y
+`level_value`, además de dos identificadores de solicitud sanitizados. No se
+copiaron mensajes ni datos sensibles.
 
 ### FIGURA 12. Métricas operativas y de negocio
 

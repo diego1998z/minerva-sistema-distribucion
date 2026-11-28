@@ -87,8 +87,9 @@ Hasta entonces, cualquier valor es un objetivo del plan y no un resultado.
 
 ## 13.2. Backups y disponibilidad
 
-El workflow `PostgreSQL backup` instala el cliente PostgreSQL 17, exige TLS para
-la conexión pública y ejecuta un `pg_dump` custom. Luego cifra el resultado
+El workflow `PostgreSQL backup` instala el cliente PostgreSQL 18, alineado con
+PostgreSQL 18.7 verificado en producción, exige TLS para la conexión pública y
+ejecuta un `pg_dump` custom. Luego cifra el resultado
 con AES-256-CBC/PBKDF2, calcula SHA-256 y conserva el artefacto durante 14 días.
 Su ejecución programada solo está activa cuando el archivo y los secrets existen
 en la rama predeterminada.

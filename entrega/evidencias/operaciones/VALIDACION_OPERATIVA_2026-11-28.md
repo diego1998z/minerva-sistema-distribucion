@@ -74,3 +74,27 @@ real:
 Los datos sanitizados y legibles por máquina se conservan en
 `operational-validation-2026-11-28.json` dentro de este mismo directorio.
 
+## Revalidación posterior al despliegue
+
+La configuración y las comprobaciones siguientes fueron verificadas el 28 de
+noviembre de 2026 después de publicar el cambio de correlación:
+
+- Fuente productiva: `diego1998z/minerva-sistema-distribucion@main`.
+- Deployment exitoso: `4fba9694-8411-4ffe-b707-a8c96659086b`.
+- Base productiva: PostgreSQL 18.7.
+- Railway: Root Directory `/minerva`, healthcheck `/livez`, timeout 120 s y
+  reinicio `ON_FAILURE` con máximo 3 reintentos.
+- `GET /livez`: HTTP 200, `X-Request-ID`
+  `43b83f33-be4a-47b6-97c8-a798dea866da`.
+- `GET /readyz`: HTTP 200, `X-Request-ID`
+  `7b393fca-d2a4-46d0-a317-ce5c93db02cd`.
+- Los logs Railway confirmaron JSON estructurado con los atributos técnicos
+  `@timestamp`, `logger_name`, `thread_name` y `level_value`; no se copiaron
+  mensajes, tokens, credenciales ni valores de configuración.
+
+Esta revalidación supera la observación histórica anterior en la que las
+respuestas todavía no incluían `X-Request-ID`; el dato original se conserva para
+mantener trazabilidad. El primer intento de despliegue falló porque Railway
+analizó la raíz del repositorio. Configurar `/minerva` como directorio raíz
+permitió detectar el módulo y su `Dockerfile` correctos.
+
