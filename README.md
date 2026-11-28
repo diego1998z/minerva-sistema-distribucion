@@ -23,6 +23,11 @@ configurado para Java/Kotlin y JavaScript/TypeScript; antes de activarlo en la
 rama predeterminada se debe comprobar que el análisis predeterminado de CodeQL
 esté deshabilitado para evitar análisis duplicados.
 
+En este repositorio privado, el workflow conserva los resultados CodeQL en
+artefactos SARIF durante 30 días. Si la cuenta habilita GitHub Code Security,
+se puede cambiar `upload: never` para publicar también los resultados en la
+interfaz de Code Scanning.
+
 Dependabot revisa semanalmente Maven, GitHub Actions y Docker. Tanto Dependabot
 como los workflows programados se activan desde la rama predeterminada del
 repositorio; mientras la configuración exista únicamente en `develop`, no debe
