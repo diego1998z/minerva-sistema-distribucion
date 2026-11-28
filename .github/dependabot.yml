@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /minerva
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Lima
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:15"
+      timezone: America/Lima
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: docker
+    directory: /minerva
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:30"
+      timezone: America/Lima
+    open-pull-requests-limit: 5

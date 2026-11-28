@@ -1,0 +1,56 @@
+name: PostgreSQL backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 7 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-postgres-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BACKUP_DATABASE_URL: ${{ secrets.RAILWAY_DATABASE_PUBLIC_URL }}
+      MINERVA_BACKUP_ENCRYPTION_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
+      PGSSLMODE: require
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo install -d -m 0755 /usr/share/postgresql-common/pgdg
+          curl --fail --silent --show-error \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            | sudo tee /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc >/dev/null
+          . /etc/os-release
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Create encrypted backup
+        shell: pwsh
+        env:
+          BACKUP_OUTPUT_DIRECTORY: ${{ runner.temp }}/minerva-backups
+        run: >-
+          ./scripts/backup-postgres.ps1
+          -RetentionDays 14
+          -RequireEncryption
+
+      - name: Upload encrypted backup and hash
+        uses: actions/upload-artifact@v4
+        with:
+          name: minerva-postgres-${{ github.run_id }}
+          path: ${{ runner.temp }}/minerva-backups/*
+          if-no-files-found: error
+          retention-days: 14

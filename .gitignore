@@ -1,0 +1,47 @@
+# Workspace and editor state
+.codex_tmp/
+.vscode/
+.idea/
+*.iml
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# Build and dependency outputs
+**/target/
+**/build/
+node_modules/
+
+# Logs, crashes, caches and temporary files
+*.log
+hs_err_pid*.log
+*.tmp
+*.temp
+*.cache
+.tmp/
+tmp/
+**/tmp/
+
+# Test and performance runtime results
+*.jtl
+**/jmeter-report/
+**/performance/jmeter/report/
+**/performance/jmeter/runtime.properties
+
+# Database backup artifacts
+*.dump
+*.dump.enc
+*.dump.sha256
+*.enc.sha256
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
