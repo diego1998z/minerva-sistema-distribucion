@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "generatedAtUtc": "2026-11-28T19:58:11.6088992+00:00",
+  "sourceCommit": "a3b0951e5ff1e498cab61ac8f129cda85d22ab74",
+  "target": "Railway public service",
+  "workflow": {
+    "name": "Production liveness check",
+    "runId": 46183771231,
+    "url": "https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46183771231",
+    "conclusion": "success"
+  },
+  "githubConfiguration": {
+    "secretNames": [],
+    "variableNames": [],
+    "environmentNames": [],
+    "backupExecuted": false,
+    "backupBlockedReason": "Required repository secrets are not configured."
+  },
+  "healthChecks": [
+    {
+      "checkedAtUtc": "2026-11-28T19:58:10.0718056+00:00",
+      "method": "GET",
+      "endpoint": "https://backend-production-48c8.up.railway.app/livez",
+      "statusCode": 200,
+      "durationMs": 969,
+      "contentType": "application/vnd.spring-boot.actuator.v3+json",
+      "requestId": null,
+      "body": {
+        "status": "UP"
+      }
+    },
+    {
+      "checkedAtUtc": "2026-11-28T19:58:11.0528236+00:00",
+      "method": "GET",
+      "endpoint": "https://backend-production-48c8.up.railway.app/readyz",
+      "statusCode": 200,
+      "durationMs": 542,
+      "contentType": "application/vnd.spring-boot.actuator.v3+json",
+      "requestId": null,
+      "body": {
+        "status": "UP"
+      }
+    }
+  ],
+  "jmeter": {
+    "profile": "public-smoke",
+    "threads": 1,
+    "iterations": 1,
+    "readOnly": true,
+    "totalSamples": 3,
+    "errors": 0,
+    "averageElapsedMs": 477.33,
+    "minimumElapsedMs": 323.0,
+    "maximumElapsedMs": 784.0,
+    "samples": [
+      {
+        "timestampUtc": "2026-11-28T19:57:13.2780000+00:00",
+        "label": "GET home",
+        "method": "GET",
+        "url": "https://backend-production-48c8.up.railway.app/",
+        "statusCode": 200,
+        "elapsedMs": 784,
+        "latencyMs": 780,
+        "success": true
+      },
+      {
+        "timestampUtc": "2026-11-28T19:57:14.0630000+00:00",
+        "label": "GET liveness",
+        "method": "GET",
+        "url": "https://backend-production-48c8.up.railway.app/livez",
+        "statusCode": 200,
+        "elapsedMs": 323,
+        "latencyMs": 322,
+        "success": true
+      },
+      {
+        "timestampUtc": "2026-11-28T19:57:14.3870000+00:00",
+        "label": "GET readiness",
+        "method": "GET",
+        "url": "https://backend-production-48c8.up.railway.app/readyz",
+        "statusCode": 200,
+        "elapsedMs": 325,
+        "latencyMs": 325,
+        "success": true
+      }
+    ]
+  },
+  "incidentSimulation": {
+    "issue": 1,
+    "url": "https://github.com/diego1998z/minerva-sistema-distribucion/issues/1",
+    "state": "CLOSED",
+    "realIncident": false
+  }
+}

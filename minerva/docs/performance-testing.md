@@ -125,6 +125,15 @@ disponibilidad ni capacidad máxima. Para establecer una línea base, repetí lo
 escenarios en condiciones controladas y comparables. Diferenciá respuestas
 esperadas de negocio de errores HTTP 5xx o fallos de infraestructura.
 
+### Ejecución controlada registrada
+
+El 2026-11-28 se ejecutó `public-smoke` contra el servicio público con 1 usuario
+y 1 iteración. Las tres solicitudes GET respondieron HTTP 200 y no hubo errores.
+El resumen sanitizado se conserva en
+`entrega/evidencias/operaciones/VALIDACION_OPERATIVA_2026-11-28.md`; los datos
+estructurados están en `operational-validation-2026-11-28.json`. Los archivos
+JTL, logs y reporte HTML permanecen fuera de Git según esta política.
+
 ## Prohibiciones
 
 - No ejecutar perfiles autenticados contra Railway u otro host remoto.

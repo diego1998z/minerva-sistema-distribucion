@@ -83,13 +83,24 @@ Todas las figuras deben utilizar el siguiente pie:
 
 **Título:** Verificación operativa mediante liveness y readiness.
 
+**Evidencia real disponible:**
+`entrega/evidencias/operaciones/VALIDACION_OPERATIVA_2026-11-28.md` y
+`entrega/evidencias/operaciones/operational-validation-2026-11-28.json`. Incluye
+el run manual exitoso, consultas `GET` sanitizadas y sus tiempos observados.
+
 ### FIGURA 10. GitHub Actions
 
-- Mostrar el workflow, la rama `develop`, el commit evaluado y el estado exitoso.
+- Mostrar el workflow, la rama `main`, el commit evaluado y el estado exitoso.
 - Deben distinguirse los checks Java y JavaScript cuando ambos estén activos.
 - No abrir logs que contengan datos sensibles.
 
 **Título:** Ejecución satisfactoria del pipeline de integración continua.
+
+**Runs reales disponibles:**
+
+- CI: https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46183045581
+- CodeQL: https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46183045595
+- Liveness manual: https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46183771231
 
 ### FIGURA 11. Logs JSON y correlación
 
@@ -130,6 +141,11 @@ Todas las figuras deben utilizar el siguiente pie:
 - Redactar datos de usuarios y detalles internos innecesarios.
 
 **Título:** Trazabilidad de la atención de un incidente operativo.
+
+**Simulación académica disponible:**
+https://github.com/diego1998z/minerva-sistema-distribucion/issues/1. El título y
+el cuerpo aclaran que no ocurrió una caída real; contiene prioridad, detección,
+diagnóstico, resolución, validación y comentario de cierre.
 
 ## Reglas de redacción y custodia
 
