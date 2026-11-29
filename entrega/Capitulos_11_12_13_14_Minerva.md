@@ -155,14 +155,52 @@ Los valores son umbrales iniciales. Deben recalibrarse cuando exista una línea 
 
 ### 12.2.1. Política por nivel
 
-| Nivel | Criterio | Acción |
-|---|---|---|
-| DEBUG | Detalle de diagnóstico sin tokens ni datos personales | Usar durante investigación controlada |
-| INFO | Inicio, operación y resultado esperado | Conservar para trazabilidad técnica |
-| WARN | Situación controlada que puede degradar el servicio | Revisar recurrencia y prevenir escalamiento |
-| ERROR | Falla inesperada o imposibilidad de completar una operación | Correlacionar, clasificar y abrir incidente si afecta el servicio |
+La severidad expresa el impacto técnico del evento y determina la respuesta operativa. No equivale por sí sola a la prioridad del incidente: un `ERROR` aislado puede permanecer como diagnóstico P3, mientras que varios `WARN` correlacionados pueden revelar una degradación P2. La decisión considera recurrencia, alcance, operación afectada, estado de `/readyz` y riesgo para los datos.
 
-El flujo operativo es: evento detectado, clasificación por nivel, registro estructurado, evaluación de impacto, apertura o asociación a un incidente, validación de la recuperación y cierre documentado.
+| Nivel | Cuándo se usa | Ejemplos verificables en Minerva | Acción inmediata | Escalamiento y seguimiento |
+|---|---|---|---|---|
+| DEBUG | Diagnóstico detallado y temporal del flujo interno, sin registrar credenciales ni identidades directas | Solicitud sin token Bearer; token expirado o inválido; validación de JWT por método y ruta; seguimiento mediante `requestId` | Habilitarlo solo durante una investigación controlada; filtrar por tiempo, logger, `requestId`, método y ruta; reproducir el caso y deshabilitar el detalle al terminar | No abre un incidente por sí solo. Se asocia al ticket si explica un `WARN` o `ERROR`; se escala cuando evidencia repetición, abuso o una falla funcional |
+| INFO | Inicio, finalización o resultado esperado de una operación relevante | Inicio de la aplicación; solicitud autenticada por método y ruta; bootstrap omitido o completado; exportación de inventario `STARTED` o `SUCCESS` con duración y filas | Conservar la traza, verificar `outcome` y `durationMs`, y reconstruir la secuencia normal | Se registra P4 o mejora si aparece una anomalía recurrente de rendimiento; no es incidente cuando confirma comportamiento normal |
+| WARN | Condición controlada que no detuvo todo el servicio, pero puede anticipar degradación o inconsistencia | Conflicto de integridad HTTP 409; conflictos repetidos de concurrencia; readiness intermitente; rechazos repetidos de la misma operación | Correlacionar por `requestId`; cuantificar frecuencia y alcance; revisar PostgreSQL, concurrencia, último despliegue y reglas de negocio | P3 cuando se repite o afecta una función aislada; P2 cuando afecta a varios usuarios, bloquea una operación principal o precede a fallos de disponibilidad |
+| ERROR | Falla inesperada, respuesta 5xx o imposibilidad de completar una operación | Excepción no controlada con tipo y traza saneada; exportación con `outcome=FAILED`; fallo de dependencia; error durante una operación crítica | Correlacionar, revisar la traza saneada, `/livez`, `/readyz`, PostgreSQL y despliegue; contener el impacto; registrar ticket y responsable | P3 si es aislado y recuperable; P2 si 5xx supera 1 % por 5 minutos o una función principal queda inutilizable; P1 ante caída total, corrupción/pérdida de datos o compromiso de seguridad |
+
+**Acciones específicas por nivel.**
+
+- **DEBUG:** el responsable backend reproduce el caso en una ventana controlada, busca los eventos con el mismo `requestId` y compara método, ruta, resultado y momento. No se copian JWT, cabeceras `Authorization`, cuerpos, nombres de usuario ni parámetros sensibles. La evidencia útil se adjunta saneada al ticket y el detalle se desactiva al concluir.
+- **INFO:** soporte o backend reconstruye la operación esperada y confirma inicio, resultado y duración. Un `INFO` se usa como evidencia de trazabilidad, no como alarma automática. Una duración fuera del umbral se registra como tendencia y se revisa junto con las métricas.
+- **WARN:** soporte determina si el evento es único o recurrente. Ante repetición, crea o vincula un ticket, identifica el componente y solicita revisión a backend o datos. Recurrencia, alcance y operación afectada determinan P3 o P2.
+- **ERROR:** el administrador o backend abre o actualiza el incidente, conserva `requestId`, timestamp, logger, tipo de excepción y health checks, y aplica contención. Después de la corrección valida la operación y los probes. Los P1 y P2 requieren causa raíz y acción preventiva.
+
+**Reglas transversales del registro.**
+
+Todo evento JSON debe conservar, cuando corresponda, `@timestamp`, `level`, `logger_name`, `thread_name`, mensaje, `requestId`, método, ruta, `outcome` y `durationMs`. Los identificadores técnicos pseudonimizados, como `exportId` o una referencia interna del actor, se limitan a auditoría autorizada y no sustituyen nombres, correos o documentos personales.
+
+Está prohibido registrar contraseñas, JWT, cabeceras `Authorization`, secretos, cadenas o URLs de conexión, cuerpos de autenticación, números de documento, teléfonos, correos y parámetros sensibles. Las excepciones inesperadas conservan tipos y frames mediante una traza saneada, sin copiar mensajes que puedan contener secretos.
+
+La retención operativa actual depende del plan de la plataforma. Como política objetivo, `DEBUG` se conservará solo durante la investigación y por un máximo de 72 horas; `INFO`, 30 días; y `WARN`/`ERROR`, 90 días cuando exista almacenamiento centralizado. Hasta implementar esa retención, las evidencias académicas se exportan saneadas y versionadas, sin presentarlas como un repositorio histórico completo.
+
+**Matriz evento a acción.**
+
+| Patrón observado | Prioridad inicial | Responsable | Acción y evidencia mínima |
+|---|---|---|---|
+| Token inválido aislado con HTTP 401 esperado | Sin incidente | Soporte/backend | Confirmar que no hubo autenticación; conservar ruta, hora y `requestId` solo si forma parte de una investigación |
+| Conflicto de integridad HTTP 409 repetido | P3 | Backend y datos | Revisar reglas y concurrencia; adjuntar frecuencia, rutas, `requestId` y validación |
+| `/readyz` falla de forma intermitente y se recupera | P3 | Infraestructura/datos | Revisar conexiones y logs PostgreSQL; comprobar recuperación y observar recurrencia |
+| Dos comprobaciones consecutivas fallan o una operación principal queda bloqueada | P2 | Administrador, backend e infraestructura | Contener, abrir incidente, revisar último despliegue y dependencia; validar probes y función afectada |
+| Error 5xx aislado y recuperable | P3 | Backend | Analizar traza saneada y correlación; reproducir, corregir y validar |
+| Tasa de 5xx mayor a 1 % durante 5 minutos | P2 | Backend e infraestructura | Escalar, revisar saturación/dependencias, contener y documentar recuperación |
+| Servicio inaccesible, pérdida/corrupción de datos o compromiso de seguridad | P1 | Líder, infraestructura, backend y datos | Activar continuidad, limitar operaciones, recuperar, comunicar y realizar causa raíz |
+
+**Flujo operativo del evento.**
+
+| Paso | Actividad | Responsable principal | Evidencia de salida |
+|---|---|---|---|
+| 1. Detección | Recibir reporte o detectar mediante health checks, métricas o logs | Usuario, soporte o infraestructura | Hora, componente, síntoma y fuente |
+| 2. Clasificación | Asignar nivel, impacto, urgencia y prioridad P1-P4 | Administrador o soporte | Ticket o registro inicial |
+| 3. Correlación | Buscar por `requestId`, timestamp, logger, ruta y despliegue | Backend e infraestructura | Logs saneados, health checks y commit/deployment |
+| 4. Contención y resolución | Limitar impacto y aplicar corrección, configuración o recuperación | Responsable técnico | Acciones ejecutadas y resultado |
+| 5. Validación | Probar la función, `/livez`, `/readyz` e integridad cuando corresponda | Técnico y usuario validador | Prueba y conformidad |
+| 6. Cierre y mejora | Documentar tiempos, causa, solución y acción preventiva | Administrador y líder | Ticket cerrado; RCA para P1/P2 o recurrencias |
 
 ### 12.2.2. Estructura y correlación
 
