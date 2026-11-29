@@ -51,13 +51,12 @@ siendo obligatorios. No corresponde prometer costo cero.
 
 ## Evidencia de ejecución
 
-La ejecución manual `46206610942` finalizó correctamente el 29 de noviembre de
-2026 con el diseño de URL pública persistente. El artefacto contenía un único
-`*.dump.enc` y su `*.sha256`, sin dump plano; el hash coincidió y el archivo usó
-el sobre cifrado de OpenSSL. Los logs auditados no contenían marcadores de URL o
-contraseña. Esa ejecución utilizó el proxy anterior y no valida por sí sola el
-endpoint permanente actual; se requiere una nueva ejecución después de cargar
-el secret correspondiente a `centerbeam.proxy.rlwy.net:17980`.
+La ejecución manual `46209330798` finalizó correctamente el 28 de noviembre de
+2026 contra el proxy permanente actual. El artefacto contenía un único
+`*.dump.enc`, su `*.sha256` y el reporte sanitizado del restore drill, sin dump
+plano; el hash coincidió y el archivo usó el sobre cifrado de OpenSSL. Los logs
+auditados no contenían marcadores de URL PostgreSQL, `PGPASSWORD` ni nombres de
+variables sensibles con sus valores.
 
 ## Restore drill automatizado y aislado
 
@@ -77,6 +76,10 @@ Esta prueba demuestra que el artefacto puede descifrarse y restaurarse en el
 entorno efímero de GitHub Actions. **No mide un RTO productivo**, no prueba una
 recuperación en Railway y no sustituye un ensayo controlado de recuperación ante
 desastres con responsables y tiempos operativos completos.
+
+La ejecución `46209330798` verificó el backup en 11 segundos y el restore drill
+en 1 segundo; el job completo duró 54 segundos. Esos tiempos solo describen el
+runner y el volumen de esa ejecución. No deben presentarse como RTO productivo.
 
 ## Backup local controlado
 

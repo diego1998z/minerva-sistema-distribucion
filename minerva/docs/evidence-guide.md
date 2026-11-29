@@ -133,18 +133,25 @@ copiaron mensajes ni datos sensibles.
 **Título:** Generación programada de backup cifrado de PostgreSQL.
 
 **Evidencia real disponible:** el run manual
-https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46206610942
-terminó correctamente y generó un dump cifrado con hash válido. La auditoría no
-encontró dump plano ni marcadores de credenciales en los logs. Corresponde tomar
-una nueva captura cuando se valide el proxy permanente actual.
+https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46209330798
+terminó correctamente contra el proxy permanente actual y generó un dump
+cifrado con hash válido. La auditoría no encontró dump plano ni marcadores de
+credenciales en los logs.
 
 ### FIGURA 14. Restauración en ambiente aislado
 
-- Mostrar la base de prueba vacía antes de restaurar.
-- Mostrar el resultado del script y las validaciones posteriores.
-- Debe verse que el host no corresponde a producción.
+- Mostrar el step `Restore and verify in isolated PostgreSQL` exitoso y el
+  reporte sanitizado del artefacto.
+- Debe verse `isolatedDatabase: true`, `productionRestoreAttempted: false` y la
+  validación de estructura, sin abrir el dump ni mostrar datos de negocio.
+- Aclarar que la duración observada no es un RTO productivo.
 
 **Título:** Prueba controlada de restauración de PostgreSQL.
+
+**Evidencia real disponible:** el run
+https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46209330798
+restauró el backup en un PostgreSQL 18 efímero del runner y validó su estructura.
+El artefacto contiene un reporte sanitizado; no contiene dump plano.
 
 ### FIGURA 15. Ticket de incidente cerrado
 

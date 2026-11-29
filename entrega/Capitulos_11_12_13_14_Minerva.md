@@ -107,6 +107,9 @@ dump en un PostgreSQL 18 efímero del runner, valida estructura esperada y borra
 siempre el dump plano temporal. Solo se publica el respaldo cifrado, el hash y
 un reporte sin datos de negocio. Este drill aislado valida recuperabilidad
 técnica, pero no constituye una restauración productiva ni una medición de RTO.
+La ejecución manual `46209330798` fue satisfactoria: 11 segundos para generar el
+backup y 1 segundo para verificar la restauración aislada, dentro de un job de
+54 segundos. Estos valores no se extrapolan a una recuperación productiva.
 
 La versión actual no demuestra múltiples réplicas, balanceo, failover ni rollback
 automático; por tanto, no se presenta como alta disponibilidad. Los backups
@@ -122,8 +125,10 @@ defensa en profundidad.
 2. Flyway, pruebas automatizadas y control de versiones mejoran la trazabilidad.
 3. Los probes, métricas, logs JSON y request IDs proporcionan una base de
    observabilidad reproducible.
-4. El backup programado y el restore protegido aportan mecanismos concretos de
-   continuidad, pero requieren ejecuciones reales para demostrar RTO/RPO.
+4. El backup programado y el restore aislado aportan mecanismos concretos de
+   continuidad y ya demostraron recuperabilidad técnica; todavía requieren un
+   ejercicio operativo productivo para medir RTO y ciclos programados para
+   demostrar el RPO objetivo.
 5. Una sonda puntual o una suite aislada no demuestra SLA, capacidad máxima ni
    alta disponibilidad.
 6. El impacto de negocio debe medirse con datos reales; no corresponde afirmar

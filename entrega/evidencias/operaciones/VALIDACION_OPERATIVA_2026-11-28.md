@@ -75,10 +75,35 @@ Posteriormente se ejecutó manualmente `PostgreSQL backup` sobre `main`:
 Esa ejecución utilizó un proxy anterior. Por decisión posterior del usuario, el
 proxy PostgreSQL queda permanente en `centerbeam.proxy.rlwy.net:17980 -> 5432`.
 El host y los puertos no son credenciales; la URL completa no se documenta. El
-secret debe volver a cargarse con `sslmode=require` antes de ejecutar nuevamente
-el workflow contra este endpoint. El backup diario establece un RPO objetivo de
-24 horas y puede generar egress facturable; no se declara costo cero ni RPO
-cumplido hasta observar el ciclo programado y probar una restauración aislada.
+backup diario establece un RPO objetivo de 24 horas y puede generar egress
+facturable; no se declara costo cero ni RPO cumplido hasta observar ciclos
+programados suficientes.
+
+## Restore drill aislado y automatizado
+
+Después de configurar el secret del proxy permanente, se ejecutó nuevamente el
+workflow con verificación de restauración en un PostgreSQL 18 efímero local al
+runner:
+
+- Run: https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46209330798
+- Commit: `29f7aaef005b5862a216725cfac5d8210a72acb7`.
+- CI del commit: https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46208793697 (`success`).
+- CodeQL del commit: https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46208793738 (`success`).
+- Conclusión: `success`; job completo: 54 segundos.
+- Backup: 11 segundos; verificación de restauración: 1 segundo.
+- Artefacto: `minerva-postgres-46209330798`, 82.635 bytes, retención 14 días.
+- Contenido auditado: un `*.dump.enc`, un `*.sha256`, un
+  `restore-verification.json` y ningún dump plano.
+- Integridad: SHA-256 coincidente y sobre cifrado OpenSSL `Salted__` válido.
+- Restore: hash verificado, `pg_restore` finalizado y estructura esperada
+  presente; el reporte declara destino aislado y ningún intento productivo.
+- Logs: no se encontraron marcadores `postgresql://`, `postgres://`,
+  `PGPASSWORD=`, `BACKUP_DATABASE_URL=` ni `RAILWAY_DATABASE_PUBLIC_URL=`.
+
+La restauración se realizó exclusivamente contra el service container del
+runner. No se conectó Railway como destino y no se publicaron filas ni conteos
+de negocio. Los 1 segundo observados miden el drill técnico de esa ejecución,
+**no un RTO productivo**.
 
 ## Simulación académica de incidente
 
