@@ -205,47 +205,19 @@ Fuente: Elaboración propia a partir del sistema Minerva.
 **Interfaz del rol ADMIN.**  
 El administrador dispone de acceso a las funciones de supervisión general, productos, inventario, pedidos, ventas, clientes, proveedores y usuarios, según los permisos configurados.
 
-[EVIDENCIA VISUAL PENDIENTE: interfaz ADMIN con datos de demostración y sin información personal.]
-
-Figura 4. Interfaz principal del usuario con rol ADMIN.
-
-Fuente: Elaboración propia a partir del sistema Minerva.
-
 **Interfaz del rol ALMACENISTA.**  
 El usuario de almacén accede a las operaciones relacionadas con productos e inventario. Puede registrar entradas y pérdidas cuando cuenta con el permiso requerido, así como consultar el historial de movimientos.
-
-[EVIDENCIA VISUAL PENDIENTE: interfaz ALMACENISTA con productos, inventario y operaciones permitidas.]
-
-Figura 5. Interfaz de gestión de inventario para el rol ALMACENISTA.
-
-Fuente: Elaboración propia a partir del sistema Minerva.
 
 **Interfaz del rol VENDEDOR.**  
 El vendedor dispone de funciones relacionadas con pedidos y ventas. La interfaz muestra únicamente las opciones correspondientes a sus responsabilidades y permisos.
 
-[EVIDENCIA VISUAL PENDIENTE: interfaz VENDEDOR con pedidos o ventas.]
-
-Figura 6. Interfaz operativa para el rol VENDEDOR.
-
-Fuente: Elaboración propia a partir del sistema Minerva.
-
 **Interfaz del rol CLIENTE.**  
 El cliente puede consultar el catálogo, seleccionar productos, administrar su carrito y registrar pedidos. El acceso a información se limita a las operaciones asociadas con su propia cuenta.
-
-[EVIDENCIA VISUAL PENDIENTE: interfaz CLIENTE con catálogo, carrito o pedidos propios.]
-
-Figura 7. Catálogo y proceso de compra del usuario con rol CLIENTE.
-
-Fuente: Elaboración propia a partir del sistema Minerva.
 
 **Reportes de movimientos.**  
 La gestión de inventario incluye filtros reutilizados tanto para la consulta del historial como para la exportación. El archivo XLSX contiene las hojas “Movimientos” y “Resumen”, mientras que el formato CSV permite utilizar los datos en otras herramientas.
 
-[EVIDENCIA VISUAL PENDIENTE: filtros de exportación y archivo XLSX de demostración con hojas “Movimientos” y “Resumen”.]
-
-Figura 8. Exportación de movimientos de inventario en formatos CSV y XLSX.
-
-Fuente: Elaboración propia a partir del sistema Minerva.
+Las capturas de las cuatro interfaces por rol y de un archivo de exportación se incorporarán únicamente con cuentas controladas y datos de demostración. El informe no sustituye esa evidencia pendiente por pantallas fabricadas.
 
 **Estado operativo.**  
 Los endpoints de liveness y readiness permiten verificar el estado básico del servicio sin exponer credenciales.
@@ -291,7 +263,6 @@ Las credenciales utilizadas en producción no forman parte de este documento. Pa
 
 
 
----
 
 # 8. CAPÍTULO VIII: GESTIÓN DE SOLICITUDES Y CAMBIOS
 
@@ -454,7 +425,6 @@ Los respaldos y el restore drill cuentan con evidencia reproducible. Aun así, n
 
 
 
----
 
 # 9. CAPÍTULO IX: INTEGRACIÓN CONTINUA Y DESPLIEGUE
 
@@ -566,7 +536,6 @@ Ante un despliegue defectuoso se aplica el siguiente procedimiento:
 
 La recuperación de la aplicación es distinta de la restauración de datos. Minerva dispone de backup diario cifrado y restore drill en PostgreSQL 18 efímero. El drill demuestra que el artifact puede restaurarse, pero no mide un RTO productivo ni reemplaza un plan de alta disponibilidad.
 
----
 # 10. CAPÍTULO X: GESTIÓN DE CAPACIDAD Y RENDIMIENTO
 
 La gestión de capacidad relaciona la demanda esperada con los recursos necesarios para mantener un servicio estable. Minerva dispone de controles preventivos, métricas, perfiles JMeter y una validación smoke real. Sin embargo, todavía no existe una campaña de carga prolongada que permita declarar capacidad máxima, percentiles bajo concurrencia o un SLA histórico.
@@ -692,7 +661,6 @@ Los responsables nominales deben completarse con la asignación real del equipo 
 
 Las mejoras pueden incluir índices, optimización de consultas, reducción de respuestas, ajustes del pool, límites de recursos, staging, réplicas o alertas. Escalar sin identificar el cuello de botella puede elevar costos sin resolver el problema.
 
----
 
 # Control de evidencias previo al ensamblado final
 
@@ -717,4 +685,4 @@ Las mejoras pueden incluir índices, optimización de consultas, reducción de r
 6. Historial de movimientos y filtros.
 7. Prometheus autenticado como ADMIN, si se incorpora al anexo visual.
 
-Las cuentas de demostración deben comunicarse por un medio privado. Ninguna captura puede mostrar contraseñas, tokens, cadenas de conexión, DNI, teléfonos o información personal innecesaria.
+Las cuentas de demostración deben comunicarse por un medio privado. Ninguna captura puede mostrar contraseñas, tokens, cadenas de conexión, DNI, teléfonos o información personal innecesaria.\n
