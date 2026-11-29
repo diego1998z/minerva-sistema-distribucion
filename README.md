@@ -64,6 +64,11 @@ y su hash, siempre que los secrets estén configurados en la rama predeterminada
 La restauración nunca es automática: debe realizarse primero en una base aislada
 siguiendo el runbook y conservar evidencia de la prueba.
 
+Por decisión operativa, PostgreSQL mantiene un proxy TCP público permanente para
+el backup diario. La conexión exige TLS y la URL completa solo se conserva como
+secret de GitHub Actions. El tráfico del backup puede generar egress facturable
+en Railway; este diseño prioriza un RPO objetivo de 24 horas sobre el costo mínimo.
+
 ## Preparar PostgreSQL
 
 El proyecto usa Flyway para crear y actualizar el esquema. Hibernate conserva

@@ -91,8 +91,10 @@ El workflow `PostgreSQL backup` instala el cliente PostgreSQL 18, alineado con
 PostgreSQL 18.7 verificado en producción, exige TLS para la conexión pública y
 ejecuta un `pg_dump` custom. Luego cifra el resultado
 con AES-256-CBC/PBKDF2, calcula SHA-256 y conserva el artefacto durante 14 días.
-Su ejecución programada solo está activa cuando el archivo y los secrets existen
-en la rama predeterminada.
+Se programa diariamente y admite ejecución manual. El proxy TCP queda activo de
+forma permanente por decisión del usuario; la URL completa se almacena solo como
+secret de GitHub Actions. Este esquema define un RPO objetivo máximo de 24 horas
+y puede generar egress facturable, por lo que no se afirma costo cero.
 
 La restauración es deliberadamente manual y se realiza primero en una base
 aislada. El script exige hash válido, confirmación que incluye base y host,

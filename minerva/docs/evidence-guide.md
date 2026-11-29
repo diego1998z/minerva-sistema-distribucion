@@ -132,6 +132,12 @@ copiaron mensajes ni datos sensibles.
 
 **Título:** Generación programada de backup cifrado de PostgreSQL.
 
+**Evidencia real disponible:** el run manual
+https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46206610942
+terminó correctamente y generó un dump cifrado con hash válido. La auditoría no
+encontró dump plano ni marcadores de credenciales en los logs. Corresponde tomar
+una nueva captura cuando se valide el proxy permanente actual.
+
 ### FIGURA 14. Restauración en ambiente aislado
 
 - Mostrar la base de prueba vacía antes de restaurar.

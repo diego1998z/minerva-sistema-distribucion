@@ -129,5 +129,33 @@
     ],
     "sensitiveDataIncluded": false,
     "deploymentLearning": "The first deployment analyzed the repository root; setting rootDirectory to /minerva selected the correct module and Dockerfile."
+  },
+  "backupVerification": {
+    "runId": 46206610942,
+    "url": "https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46206610942",
+    "conclusion": "success",
+    "artifact": {
+      "name": "minerva-postgres-46206610942",
+      "sizeBytes": 82281,
+      "retentionDays": 14,
+      "encryptedDumpCount": 1,
+      "hashFileCount": 1,
+      "plaintextDumpCount": 0,
+      "sha256Verified": true,
+      "opensslSaltedEnvelope": true
+    },
+    "logSensitiveMarkerCategoriesFound": 0,
+    "productionProxy": {
+      "permanentByUserDecision": true,
+      "endpoint": "centerbeam.proxy.rlwy.net:17980",
+      "applicationPort": 5432,
+      "tlsMinimum": "sslmode=require",
+      "connectionSecretConfigured": false,
+      "currentEndpointRunVerified": false
+    },
+    "schedule": "daily at 07:17 UTC",
+    "rpoTargetHours": 24,
+    "rpoDemonstrated": false,
+    "possibleRailwayEgressCost": true
   }
 }

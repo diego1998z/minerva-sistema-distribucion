@@ -16,8 +16,15 @@ recomienda activar también backups administrados y recuperación punto en tiemp
 ## Secrets del workflow
 
 - `RAILWAY_DATABASE_PUBLIC_URL`: URL pública/TCP de PostgreSQL. No usar la URL
-  privada si el runner de GitHub no pertenece a la red de Railway.
+  privada si el runner de GitHub no pertenece a la red de Railway. Debe apuntar
+  al proxy permanente verificado y llevar `sslmode=require` como mínimo.
 - `BACKUP_ENCRYPTION_PASSWORD`: frase robusta y exclusiva para respaldos.
+
+El proxy TCP queda encendido permanentemente por decisión del usuario. El
+endpoint público verificado es `centerbeam.proxy.rlwy.net:17980` hacia el puerto
+5432; este dato no contiene credenciales. La URL completa, el usuario y la
+contraseña no se escriben en archivos ni documentación: se guardan únicamente
+en el secret `RAILWAY_DATABASE_PUBLIC_URL`.
 
 El workflow instala explícitamente `postgresql-client-18`, alineado con
 PostgreSQL 18.7 verificado en producción. Las pruebas de integración siguen
@@ -28,6 +35,29 @@ pública; los scripts solo permiten `prefer` en hosts locales y exigen `require`
 
 El workflow falla si no hay clave de cifrado. Ninguno de los scripts imprime la
 URL, el usuario ni la contraseña.
+
+## Programación, RPO y costo
+
+El workflow se ejecuta diariamente a las 07:17 UTC y también admite ejecución
+manual. Esto define un RPO **objetivo** máximo de 24 horas; solo puede afirmarse
+como cumplido después de observar ejecuciones programadas y probar una
+restauración. Los artefactos cifrados se conservan 14 días.
+
+El proxy permanente reduce complejidad operativa, pero amplía la superficie de
+red y puede producir egress facturable en Railway. La tarifa y la cuota de
+GitHub Actions pueden cambiar; deben revisarse en los paneles de cada proveedor.
+TLS, credenciales robustas, rotación y el acceso mínimo al repositorio siguen
+siendo obligatorios. No corresponde prometer costo cero.
+
+## Evidencia de ejecución
+
+La ejecución manual `46206610942` finalizó correctamente el 29 de noviembre de
+2026 con el diseño de URL pública persistente. El artefacto contenía un único
+`*.dump.enc` y su `*.sha256`, sin dump plano; el hash coincidió y el archivo usó
+el sobre cifrado de OpenSSL. Los logs auditados no contenían marcadores de URL o
+contraseña. Esa ejecución utilizó el proxy anterior y no valida por sí sola el
+endpoint permanente actual; se requiere una nueva ejecución después de cargar
+el secret correspondiente a `centerbeam.proxy.rlwy.net:17980`.
 
 ## Backup local controlado
 

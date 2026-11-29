@@ -60,6 +60,26 @@ backup. Antes de hacerlo se requieren, como mínimo, los nombres:
 
 No se consultó ni registró ningún valor sensible.
 
+## Backup cifrado y proxy permanente
+
+Posteriormente se ejecutó manualmente `PostgreSQL backup` sobre `main`:
+
+- Run: https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46206610942
+- Conclusión: `success`.
+- Artefacto: `minerva-postgres-46206610942`, 82.281 bytes, retención 14 días.
+- Contenido auditado: un `*.dump.enc`, un `*.sha256`, ningún dump plano.
+- Integridad: SHA-256 coincidente y sobre cifrado OpenSSL `Salted__` válido.
+- Logs: no se encontraron marcadores de URL PostgreSQL, `PGPASSWORD` ni
+  asignaciones de las variables sensibles revisadas.
+
+Esa ejecución utilizó un proxy anterior. Por decisión posterior del usuario, el
+proxy PostgreSQL queda permanente en `centerbeam.proxy.rlwy.net:17980 -> 5432`.
+El host y los puertos no son credenciales; la URL completa no se documenta. El
+secret debe volver a cargarse con `sslmode=require` antes de ejecutar nuevamente
+el workflow contra este endpoint. El backup diario establece un RPO objetivo de
+24 horas y puede generar egress facturable; no se declara costo cero ni RPO
+cumplido hasta observar el ciclo programado y probar una restauración aislada.
+
 ## Simulación académica de incidente
 
 Se creó y cerró una simulación expresamente rotulada; no representa una caída
