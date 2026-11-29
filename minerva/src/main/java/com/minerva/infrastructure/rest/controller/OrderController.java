@@ -25,6 +25,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
+/** HTTP adapter for employee order creation, queries and lifecycle changes. */
 @RestController
 @RequestMapping("/api/v1/orders")
 public class OrderController {

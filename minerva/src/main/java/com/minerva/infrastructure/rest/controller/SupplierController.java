@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/** HTTP adapter for supplier registration, queries and maintenance. */
 @RestController
 @RequestMapping("/api/v1/suppliers")
 public class SupplierController {

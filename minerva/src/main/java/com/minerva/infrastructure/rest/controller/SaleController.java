@@ -27,6 +27,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/** HTTP adapter for sales, payments, returns, credit notes and summaries. */
 @RestController
 @RequestMapping("/api/v1/sales")
 public class SaleController {

@@ -14,6 +14,10 @@ import java.io.IOException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+/**
+ * Validates or creates a request correlation identifier, returns it as
+ * {@code X-Request-ID} and exposes safe request context through MDC.
+ */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class CorrelationIdFilter extends OncePerRequestFilter {

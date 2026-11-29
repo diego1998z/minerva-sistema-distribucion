@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** Administrative adapter for approving and rejecting customer accounts. */
 @RestController
 @RequestMapping("/api/v1/admin/customer-accounts")
 public class CustomerAccountAdminController {

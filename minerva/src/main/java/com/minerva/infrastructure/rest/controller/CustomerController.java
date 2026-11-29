@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/** HTTP adapter for employee-managed customer records. */
 @RestController
 @RequestMapping("/api/v1/customers")
 public class CustomerController {

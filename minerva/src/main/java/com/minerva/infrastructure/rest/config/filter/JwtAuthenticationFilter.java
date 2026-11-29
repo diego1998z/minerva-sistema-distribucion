@@ -22,6 +22,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/**
+ * Authenticates requests carrying a valid Bearer JWT and leaves requests
+ * without credentials anonymous for the authorization layer to decide.
+ */
 @Component
 @Slf4j
 @RequiredArgsConstructor

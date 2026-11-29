@@ -53,6 +53,36 @@ jobs:
       - name: Run JavaScript tests
         run: node --test minerva/src/test/js/*.test.mjs
 
+  javadoc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+          cache-dependency-path: minerva/pom.xml
+
+      - name: Make Maven Wrapper executable
+        run: chmod +x minerva/mvnw
+
+      - name: Generate API documentation
+        run: ./minerva/mvnw -f ./minerva/pom.xml -DskipTests javadoc:javadoc
+
+      - name: Upload Javadoc artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: minerva-javadoc-${{ github.run_id }}
+          path: minerva/target/reports/apidocs
+          if-no-files-found: error
+          retention-days: 30
+
   operations-static-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 5

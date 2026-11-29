@@ -16,6 +16,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import com.minerva.infrastructure.rest.exception.BadRequestException;
 
+/** Administrative HTTP adapter for employee user registration. */
 @RestController
 @RequestMapping("/api/v1/users")
 public class UserController {

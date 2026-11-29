@@ -47,6 +47,10 @@ import com.minerva.application.exceptions.ResourceNotFoundException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 
+/**
+ * HTTP adapter for product catalogue, stock entries, conversions, losses and
+ * inventory-report operations.
+ */
 @RestController
 @RequestMapping("/api/v1/products")
 public class ProductController {

@@ -14,6 +14,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * Records low-cardinality counters and timers for business-relevant HTTP
+ * operations without including user identifiers or resource IDs in tags.
+ */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class BusinessMetricsFilter extends OncePerRequestFilter {

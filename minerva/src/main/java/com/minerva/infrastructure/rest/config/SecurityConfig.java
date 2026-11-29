@@ -17,6 +17,17 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/**
+ * Defines the HTTP security boundary for Minerva's stateless REST API.
+ *
+ * <p>Authentication is carried exclusively in an explicit
+ * {@code Authorization: Bearer} header. The application does not create an
+ * authenticated HTTP session or an authentication cookie; therefore browser
+ * CSRF tokens do not protect an ambient credential and CSRF is deliberately
+ * disabled. This decision is documented in
+ * {@code docs/security/csrf-threat-model.md} and covered by integration tests
+ * that reject cookie-only requests.</p>
+ */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -25,6 +36,13 @@ public class SecurityConfig {
     private final RestAuthenticationEntryPoint authenticationEntryPoint;
     private final RestAccessDeniedHandler accessDeniedHandler;
 
+    /**
+     * Builds the filter chain, public resources and role-based API rules.
+     *
+     * @param httpSecurity Spring Security HTTP configuration
+     * @return the immutable security filter chain
+     * @throws Exception when Spring cannot assemble the chain
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
 
@@ -73,6 +91,13 @@ public class SecurityConfig {
                 .build();
     }
 
+    /**
+     * Exposes Spring's authentication manager for the login use case.
+     *
+     * @param authenticationConfiguration the application authentication configuration
+     * @return the configured authentication manager
+     * @throws Exception when the manager cannot be created
+     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
             throws Exception {

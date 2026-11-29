@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
+/** Customer-facing HTTP adapter for catalogue, checkout and order tracking. */
 @RestController
 @RequestMapping("/api/v1/customer")
 public class CustomerSelfServiceController {

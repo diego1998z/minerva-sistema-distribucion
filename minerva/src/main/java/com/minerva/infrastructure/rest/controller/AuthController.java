@@ -21,6 +21,7 @@ import com.minerva.infrastructure.rest.exception.ApiErrorResponse;
 
 import com.minerva.application.port.drivers.UserUseCase;
 
+/** Public authentication and customer-registration HTTP adapter. */
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
