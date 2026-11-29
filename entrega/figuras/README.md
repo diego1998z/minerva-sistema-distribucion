@@ -6,6 +6,7 @@ Estas figuras provienen de ejecuciones reales del repositorio, del entorno produ
 
 | Archivo | Fuente verificable | Qué demuestra | Sanitización / observaciones |
 |---|---|---|---|
+| `arquitectura_minerva.svg` / `.png` / `.pdf` | Código, workflows y configuración versionados | Arquitectura hexagonal, MVC, DAO/JPA, SOLID, seguridad, observabilidad, Railway y continuidad. | Diagrama de elaboración propia; no contiene datos productivos ni credenciales. |
 | `fig-ci-final.png` | [GitHub Actions, CI run 46231678372](https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46231678372) | Estado `Success` de `test`, `frontend-tests`, `javadoc` y `operations-static-checks`. | Se recortó la barra de direcciones; no hay secretos. |
 | `fig-codeql-final.png` | [GitHub Actions, CodeQL run 46231678322](https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46231678322) | Finalización de los análisis Java/Kotlin y JavaScript/TypeScript. | Conserva las advertencias reales: el repositorio privado no permite cargar la base al panel de Code Scanning; el análisis sí produjo SARIF. |
 | `fig-codeql-artifacts.png` | [Artifacts del mismo run CodeQL](https://github.com/diego1998z/minerva-sistema-distribucion/actions/runs/46231678322) | Existencia de los dos artifacts SARIF (Java/Kotlin y JavaScript/TypeScript). | Barra de direcciones recortada; digests visibles solo como identificadores de integridad. |

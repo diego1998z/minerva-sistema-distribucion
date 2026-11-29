@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitectura técnica y operativa de Minerva</title>
+  <desc id="desc">Diagrama de arquitectura hexagonal con frontend, API REST, aplicación, dominio, puertos, adaptadores, PostgreSQL, seguridad, observabilidad, Railway y GitHub Actions.</desc>
+  <defs>
+    <linearGradient id="header" x1="0" x2="1"><stop offset="0" stop-color="#17365d"/><stop offset="1" stop-color="#285f91"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#0b1f33" flood-opacity="0.18"/></filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#46647f"/></marker>
+    <style>
+      .title{font:700 38px 'Segoe UI',Arial,sans-serif;fill:#fff}.subtitle{font:400 18px 'Segoe UI',Arial,sans-serif;fill:#dce9f5}
+      .section{font:700 20px 'Segoe UI',Arial,sans-serif;fill:#17365d}.boxTitle{font:700 18px 'Segoe UI',Arial,sans-serif;fill:#17365d}
+      .body{font:400 15px 'Segoe UI',Arial,sans-serif;fill:#263746}.small{font:400 13px 'Segoe UI',Arial,sans-serif;fill:#40566a}
+      .layer{rx:16;stroke:#b5c9dc;stroke-width:2;filter:url(#shadow)}.arrow{stroke:#46647f;stroke-width:3;fill:none;marker-end:url(#arrow)}
+      .pill{rx:12;fill:#eef5fb;stroke:#a9c2d8;stroke-width:1.5}.pillText{font:600 13px 'Segoe UI',Arial,sans-serif;fill:#244b70}
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="#f6f8fb"/>
+  <rect width="1600" height="112" fill="url(#header)"/>
+  <text x="70" y="56" class="title">Arquitectura técnica y operativa de Minerva</text>
+  <text x="70" y="87" class="subtitle">Arquitectura hexagonal, despliegue cloud, seguridad, observabilidad y continuidad</text>
+
+  <!-- Canal de entrega -->
+  <text x="70" y="155" class="section">Entrega y operación</text>
+  <rect x="70" y="175" width="1460" height="116" class="layer" fill="#eaf2f9"/>
+  <rect x="100" y="202" width="215" height="62" class="pill"/><text x="207" y="228" text-anchor="middle" class="boxTitle">GitHub main</text><text x="207" y="250" text-anchor="middle" class="small">commits convencionales</text>
+  <rect x="370" y="202" width="245" height="62" class="pill"/><text x="492" y="228" text-anchor="middle" class="boxTitle">GitHub Actions</text><text x="492" y="250" text-anchor="middle" class="small">CI, CodeQL y Javadoc</text>
+  <rect x="670" y="202" width="240" height="62" class="pill"/><text x="790" y="228" text-anchor="middle" class="boxTitle">Railway</text><text x="790" y="250" text-anchor="middle" class="small">build y despliegue de main</text>
+  <rect x="965" y="202" width="245" height="62" class="pill"/><text x="1087" y="228" text-anchor="middle" class="boxTitle">Salud y métricas</text><text x="1087" y="250" text-anchor="middle" class="small">livez, readyz, Prometheus</text>
+  <rect x="1265" y="202" width="235" height="62" class="pill"/><text x="1382" y="228" text-anchor="middle" class="boxTitle">Continuidad</text><text x="1382" y="250" text-anchor="middle" class="small">backup y restore drill</text>
+  <path d="M315 233 H360" class="arrow"/><path d="M615 233 H660" class="arrow"/><path d="M910 233 H955" class="arrow"/><path d="M1210 233 H1255" class="arrow"/>
+
+  <!-- Aplicación -->
+  <text x="70" y="335" class="section">Sistema desplegado</text>
+  <rect x="70" y="356" width="260" height="480" class="layer" fill="#fff"/>
+  <text x="200" y="393" text-anchor="middle" class="boxTitle">Usuarios y frontend</text>
+  <text x="200" y="426" text-anchor="middle" class="body">ADMIN</text><text x="200" y="452" text-anchor="middle" class="body">VENDEDOR</text><text x="200" y="478" text-anchor="middle" class="body">ALMACENISTA</text><text x="200" y="504" text-anchor="middle" class="body">CLIENTE</text>
+  <rect x="100" y="544" width="200" height="100" class="pill"/><text x="200" y="577" text-anchor="middle" class="boxTitle">Frontend web</text><text x="200" y="602" text-anchor="middle" class="small">HTML, CSS, Tailwind</text><text x="200" y="624" text-anchor="middle" class="small">JavaScript ES Modules</text>
+  <rect x="100" y="684" width="200" height="112" class="pill"/><text x="200" y="718" text-anchor="middle" class="boxTitle">Seguridad cliente</text><text x="200" y="744" text-anchor="middle" class="small">JWT Bearer explícito</text><text x="200" y="766" text-anchor="middle" class="small">sin cookies de sesión</text>
+
+  <rect x="385" y="356" width="790" height="480" class="layer" fill="#fff"/>
+  <text x="780" y="392" text-anchor="middle" class="boxTitle">Servicio Minerva — Java 25 y Spring Boot 4</text>
+  <rect x="420" y="425" width="720" height="75" rx="14" fill="#dbeaf7" stroke="#8eb2d1" stroke-width="2"/>
+  <text x="780" y="455" text-anchor="middle" class="boxTitle">Adaptadores de entrada — MVC / REST</text>
+  <text x="780" y="480" text-anchor="middle" class="small">Controllers · DTO · validación · Spring Security · filtros de correlación y métricas</text>
+  <rect x="460" y="535" width="640" height="104" rx="14" fill="#e7f3ed" stroke="#87b99c" stroke-width="2"/>
+  <text x="780" y="568" text-anchor="middle" class="boxTitle">Aplicación — casos de uso</text>
+  <text x="780" y="595" text-anchor="middle" class="small">Pedidos · ventas · inventario · clientes · reportes</text>
+  <text x="780" y="618" text-anchor="middle" class="small">Principios SOLID y dependencias dirigidas hacia el dominio</text>
+  <rect x="500" y="674" width="560" height="104" rx="14" fill="#fff2d8" stroke="#d9b45f" stroke-width="2"/>
+  <text x="780" y="707" text-anchor="middle" class="boxTitle">Dominio y puertos</text>
+  <text x="780" y="734" text-anchor="middle" class="small">Entidades · reglas de negocio · contratos de entrada y salida</text>
+  <text x="780" y="757" text-anchor="middle" class="small">Núcleo independiente de frameworks y persistencia</text>
+  <path d="M780 500 V525" class="arrow"/><path d="M780 639 V664" class="arrow"/>
+
+  <rect x="1230" y="356" width="300" height="480" class="layer" fill="#fff"/>
+  <text x="1380" y="392" text-anchor="middle" class="boxTitle">Adaptadores de salida</text>
+  <rect x="1260" y="425" width="240" height="86" class="pill"/><text x="1380" y="456" text-anchor="middle" class="boxTitle">DAO / JPA</text><text x="1380" y="480" text-anchor="middle" class="small">repositorios y Flyway V1–V13</text>
+  <rect x="1260" y="543" width="240" height="86" class="pill"/><text x="1380" y="574" text-anchor="middle" class="boxTitle">PostgreSQL 18</text><text x="1380" y="598" text-anchor="middle" class="small">persistencia en Railway</text>
+  <rect x="1260" y="661" width="240" height="112" class="pill"/><text x="1380" y="692" text-anchor="middle" class="boxTitle">Servicios técnicos</text><text x="1380" y="716" text-anchor="middle" class="small">CSV / XLSX · Logback JSON</text><text x="1380" y="738" text-anchor="middle" class="small">Actuator · Micrometer</text><text x="1380" y="760" text-anchor="middle" class="small">Prometheus</text>
+  <path d="M1175 585 H1220" class="arrow"/><path d="M1380 511 V533" class="arrow"/>
+
+  <!-- Leyenda -->
+  <rect x="70" y="878" width="1460" height="78" rx="14" fill="#eef2f6" stroke="#c2cfda"/>
+  <text x="100" y="907" class="boxTitle">Mapeo arquitectónico</text>
+  <text x="100" y="935" class="body">MVC: frontend y controllers · Hexagonal: núcleo, puertos y adaptadores · DAO: repositorios JPA · SOLID: contratos e inversión de dependencias · Operación: CI/CD, observabilidad y continuidad</text>
+</svg>

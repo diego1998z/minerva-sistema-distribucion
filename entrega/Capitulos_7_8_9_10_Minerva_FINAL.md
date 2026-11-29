@@ -93,7 +93,7 @@ Las operaciones relevantes generan eventos de auditoría persistidos. Estos even
 
 ### 7.1.2. Pruebas No Funcionales (Validación de Atributos de Calidad)
 
-Las pruebas no funcionales implementadas se concentran en seguridad, integridad, concurrencia, trazabilidad, mantenibilidad y observabilidad. No se han ejecutado todavía pruebas formales de carga mediante Apache JMeter ni mediciones históricas de disponibilidad mediante UptimeRobot. Por ello, este documento no presenta tiempos de respuesta promedio, porcentajes históricos de disponibilidad o capacidades máximas de usuarios concurrentes como resultados alcanzados.
+Las pruebas no funcionales implementadas se concentran en seguridad, integridad, concurrencia, trazabilidad, mantenibilidad y observabilidad. Se ejecutó un *smoke test* público mínimo con Apache JMeter (un usuario, una iteración y tres solicitudes GET), con tres respuestas HTTP 200 y cero errores. Esta verificación confirma disponibilidad básica, pero no constituye una prueba formal de carga o estrés ni permite declarar capacidad máxima, percentiles bajo concurrencia o un SLA histórico.
 
 **Seguridad.**  
 La seguridad se implementa mediante Spring Security, JWT, BCrypt, roles y permisos. La API valida la autenticación y autorización antes de ejecutar cada operación protegida. Las variables sensibles, como las credenciales de PostgreSQL y la clave utilizada para firmar los tokens, se proporcionan mediante variables de entorno.
@@ -125,7 +125,7 @@ La siguiente tabla resume las verificaciones registradas para la versión evalua
 
 | Elemento verificado | Evidencia registrada | Resultado |
 |---|---|---|
-| Suite automatizada Java | 154 pruebas ejecutadas | 154 aprobadas, 0 fallos y 0 errores |
+| Suite automatizada Java | 163 pruebas ejecutadas | 163 aprobadas, 0 fallos, 0 errores y 0 omitidas |
 | Suite automatizada JavaScript | 22 pruebas ejecutadas | 22 aprobadas, 0 fallos |
 | Autenticación JWT | Login real y uso del token | Implementada y verificada |
 | Acceso sin autenticación | Respuesta HTTP 401 | Verificado |
@@ -138,22 +138,20 @@ La siguiente tabla resume las verificaciones registradas para la versión evalua
 | Límite de exportación | Máximo de 5.000 movimientos | Verificado |
 | Auditoría de exportaciones | Registro de resultado y datos operativos | Verificada |
 | Integración continua | GitHub Actions con Java 25 y Maven | Ejecución satisfactoria |
+| Análisis estático | CodeQL para Java/Kotlin y JavaScript/TypeScript | Ejecución satisfactoria; 1 hallazgo CSRF evaluado y documentado |
+| Documentación de API | Javadoc con doclint estricto | Artifact reproducible generado en CI |
 | Estado de la aplicación | /livez y /readyz | Disponibles |
 | Despliegue inicial | Servicio y frontend en Railway | Operativo |
 
 Los resultados presentados corresponden a las evidencias registradas para la versión actual. Si se realizan modificaciones posteriores, las suites deben ejecutarse nuevamente para mantener actualizada la evidencia.
 
-[INSERTAR FIGURA 1 AQUÍ: captura completa del resultado de Maven donde se observen 154 pruebas Java, 0 fallos y 0 errores]
+![Evidencia de integración continua](figuras/fig-ci-final.png)
 
-Figura 1. Resultado satisfactorio de la suite automatizada Java.
-
-Fuente: Elaboración propia a partir del sistema Minerva.
-
-[INSERTAR FIGURA 2 AQUÍ: captura completa de la ejecución de Node.js donde se observen 22 pruebas JavaScript aprobadas]
-
-Figura 2. Resultado satisfactorio de las pruebas automatizadas del frontend.
+Figura 1. Integración continua satisfactoria: pruebas Java, frontend, controles operativos y Javadoc.
 
 Fuente: Elaboración propia a partir del sistema Minerva.
+
+La ejecución 46231678372 registró 163 pruebas Java y 22 pruebas JavaScript aprobadas. El detalle consolidado se conserva en el informe de pruebas y seguridad y en el enlace verificable del run.
 
 ## 7.2. Evidencia de despliegue en plataformas cloud (Versión Inicial)
 
@@ -171,27 +169,13 @@ La base de datos productiva utiliza PostgreSQL administrado en Railway. Las cred
 
 La arquitectura desplegada se representa de la siguiente manera:
 
-~~~text
-Usuario
-  │
-  │ HTTPS
-  ▼
-Railway
-Servicio Minerva
-Java 25 y Spring Boot 4.0.0
-  ├── Frontend
-  │   HTML, Tailwind CSS, CSS propio y JavaScript ES Modules
-  │
-  ├── API REST
-  │   Autenticación JWT, roles, permisos y casos de uso
-  │
-  └── Flyway
-      Validación y aplicación de migraciones V1 a V13
-  │
-  │ Conexión configurada mediante variables de entorno
-  ▼
-PostgreSQL administrado en Railway
-~~~
+![Arquitectura técnica y operativa de Minerva](figuras/arquitectura_minerva.png)
+
+Figura 2. Arquitectura técnica y operativa de Minerva.
+
+Fuente: Elaboración propia a partir del código, workflows y despliegue verificados.
+
+El diagrama relaciona MVC con los adaptadores de entrada, DAO con los repositorios JPA y la arquitectura hexagonal con el dominio, los puertos y los adaptadores. Los principios SOLID se aplican mediante contratos y dependencias dirigidas hacia el núcleo. La vista operativa agrega CI, CodeQL, Javadoc, Railway, health checks, métricas, backup y restore drill.
 
 El despliegue utiliza las siguientes variables principales:
 
@@ -212,16 +196,16 @@ Actualmente se utiliza una sola réplica del servicio. Por tanto, la configuraci
 
 La evidencia visual permite demostrar que la interfaz no constituye únicamente un prototipo, sino que se encuentra integrada con el backend y PostgreSQL dentro del ambiente desplegado.
 
-[INSERTAR FIGURA 3 AQUÍ: captura del proyecto Railway donde se observen el servicio Minerva y PostgreSQL, ocultando variables, credenciales, tokens y datos sensibles]
+![Evidencia saneada del despliegue productivo](figuras/fig-railway-produccion.png)
 
-Figura 3. Servicios de Minerva y PostgreSQL desplegados en Railway.
+Figura 3. Servicios backend y PostgreSQL desplegados en Railway.
 
 Fuente: Elaboración propia a partir del sistema Minerva.
 
 **Interfaz del rol ADMIN.**  
 El administrador dispone de acceso a las funciones de supervisión general, productos, inventario, pedidos, ventas, clientes, proveedores y usuarios, según los permisos configurados.
 
-[INSERTAR FIGURA 4 AQUÍ: captura de la interfaz ADMIN mostrando el menú lateral y el dashboard o la gestión de productos e inventario]
+[EVIDENCIA VISUAL PENDIENTE: interfaz ADMIN con datos de demostración y sin información personal.]
 
 Figura 4. Interfaz principal del usuario con rol ADMIN.
 
@@ -230,7 +214,7 @@ Fuente: Elaboración propia a partir del sistema Minerva.
 **Interfaz del rol ALMACENISTA.**  
 El usuario de almacén accede a las operaciones relacionadas con productos e inventario. Puede registrar entradas y pérdidas cuando cuenta con el permiso requerido, así como consultar el historial de movimientos.
 
-[INSERTAR FIGURA 5 AQUÍ: captura de la interfaz ALMACENISTA mostrando productos e inventario y las opciones de registrar entrada o pérdida]
+[EVIDENCIA VISUAL PENDIENTE: interfaz ALMACENISTA con productos, inventario y operaciones permitidas.]
 
 Figura 5. Interfaz de gestión de inventario para el rol ALMACENISTA.
 
@@ -239,7 +223,7 @@ Fuente: Elaboración propia a partir del sistema Minerva.
 **Interfaz del rol VENDEDOR.**  
 El vendedor dispone de funciones relacionadas con pedidos y ventas. La interfaz muestra únicamente las opciones correspondientes a sus responsabilidades y permisos.
 
-[INSERTAR FIGURA 6 AQUÍ: captura de la interfaz VENDEDOR mostrando pedidos, ventas o el detalle de un pedido]
+[EVIDENCIA VISUAL PENDIENTE: interfaz VENDEDOR con pedidos o ventas.]
 
 Figura 6. Interfaz operativa para el rol VENDEDOR.
 
@@ -248,7 +232,7 @@ Fuente: Elaboración propia a partir del sistema Minerva.
 **Interfaz del rol CLIENTE.**  
 El cliente puede consultar el catálogo, seleccionar productos, administrar su carrito y registrar pedidos. El acceso a información se limita a las operaciones asociadas con su propia cuenta.
 
-[INSERTAR FIGURA 7 AQUÍ: captura combinada o dos capturas contiguas de la interfaz CLIENTE mostrando el catálogo y el carrito o sus pedidos]
+[EVIDENCIA VISUAL PENDIENTE: interfaz CLIENTE con catálogo, carrito o pedidos propios.]
 
 Figura 7. Catálogo y proceso de compra del usuario con rol CLIENTE.
 
@@ -257,7 +241,7 @@ Fuente: Elaboración propia a partir del sistema Minerva.
 **Reportes de movimientos.**  
 La gestión de inventario incluye filtros reutilizados tanto para la consulta del historial como para la exportación. El archivo XLSX contiene las hojas “Movimientos” y “Resumen”, mientras que el formato CSV permite utilizar los datos en otras herramientas.
 
-[INSERTAR FIGURA 8 AQUÍ: captura combinada de los filtros de exportación y de los archivos CSV/XLSX generados; para XLSX mostrar las hojas Movimientos y Resumen]
+[EVIDENCIA VISUAL PENDIENTE: filtros de exportación y archivo XLSX de demostración con hojas “Movimientos” y “Resumen”.]
 
 Figura 8. Exportación de movimientos de inventario en formatos CSV y XLSX.
 
@@ -266,26 +250,27 @@ Fuente: Elaboración propia a partir del sistema Minerva.
 **Estado operativo.**  
 Los endpoints de liveness y readiness permiten verificar el estado básico del servicio sin exponer credenciales.
 
-[INSERTAR FIGURA 9 AQUÍ: captura combinada del navegador mostrando las respuestas satisfactorias de /livez y /readyz]
+![Evidencia de liveness, readiness y correlación](figuras/fig-health-request-id.png)
 
-Figura 9. Verificación de disponibilidad operativa mediante liveness y readiness.
+Figura 9. Verificación productiva de liveness, readiness y `X-Request-ID`.
 
 Fuente: Elaboración propia a partir del sistema Minerva.
 
 ### 7.2.3. Control de Versiones e Integración Continua (CI)
 
-El código fuente se administra mediante Git y GitHub. La rama Diego contiene la versión utilizada para la entrega y recibe cambios organizados mediante commits convencionales.
+El código fuente se administra en el repositorio privado `diego1998z/minerva-sistema-distribucion`. La rama predeterminada `main` contiene la versión utilizada para la entrega y recibe cambios organizados mediante commits convencionales.
 
-GitHub Actions ejecuta integración continua cuando se producen los eventos configurados sobre la rama Diego o los Pull Requests. El pipeline prepara Java 25 y ejecuta la suite Java mediante Maven Wrapper con el comando clean test.
+GitHub Actions ejecuta integración continua ante pushes a `main` y Pull Requests. El pipeline prepara Java 25, ejecuta la suite Java mediante Maven Wrapper, ejecuta las pruebas JavaScript, valida los controles operativos y genera Javadoc con doclint estricto. CodeQL analiza Java/Kotlin y JavaScript/TypeScript en un workflow independiente.
 
-La integración continua permite detectar errores de compilación y fallos de pruebas antes de considerar una versión como candidata para el despliegue. Sin embargo, el workflow actual no realiza el despliegue automático a Railway. La publicación productiva se ejecuta manualmente mediante Railway CLI después de revisar el resultado de las pruebas.
+Railway está conectado al repositorio y despliega automáticamente la rama `main`. La configuración productiva utiliza el directorio raíz `/minerva`, healthcheck `/livez`, timeout de 120 segundos y política de reinicio `ON_FAILURE` con tres reintentos. La verificación posterior incluye `/livez`, `/readyz`, logs JSON y correlación mediante `X-Request-ID`.
 
 Por tanto, la situación actual se describe correctamente como:
 
 - integración continua automatizada;
-- verificación de pruebas mediante GitHub Actions;
-- despliegue manual y controlado en Railway;
-- ausencia de entrega o despliegue continuo automatizado.
+- pruebas Java y JavaScript en GitHub Actions;
+- CodeQL, checks operativos y Javadoc reproducible;
+- despliegue automático de `main` en Railway;
+- verificación operativa posterior al despliegue.
 
 Los detalles del pipeline se desarrollan en el capítulo 9 para evitar duplicar su explicación en este apartado.
 
@@ -312,7 +297,7 @@ Las credenciales utilizadas en producción no forman parte de este documento. Pa
 
 La gestión de solicitudes y cambios establece un procedimiento para registrar, evaluar, aprobar, implementar y revisar modificaciones en Minerva. Este procedimiento permite conservar trazabilidad entre una necesidad funcional, la modificación técnica realizada y la evidencia utilizada para validarla.
 
-Minerva no dispone actualmente de un módulo interno de tickets o mesa de ayuda. Por esta razón, el catálogo y el proceso descritos en este capítulo representan una propuesta organizacional para la gestión del servicio. Las funciones que sí existen dentro de la aplicación se identifican expresamente.
+Minerva no dispone de un módulo interno de mesa de ayuda. La gestión externa se apoya en GitHub Issues y en una plantilla versionada para incidentes. Existe una simulación académica cerrada que demuestra el flujo de registro, clasificación, diagnóstico, validación y cierre; no se presenta como una caída productiva real. Las funciones que sí existen dentro de la aplicación se identifican expresamente.
 
 ## 8.1. Catálogo de Solicitudes de Servicio (Acceso e Información)
 
@@ -325,8 +310,8 @@ El catálogo permite clasificar las solicitudes frecuentes relacionadas con acce
 | REQ-003 | Restablecimiento de contraseña | Recuperación o cambio de credenciales | Pendiente: no existe flujo automático de recuperación |
 | REQ-004 | Solicitud de reporte | Obtención de información operativa | Implementada para movimientos de inventario mediante descarga directa CSV/XLSX |
 | REQ-005 | Consulta de auditoría | Revisión de operaciones registradas | Implementada parcialmente: los eventos se persisten, pero no existe una interfaz administrativa general |
-| REQ-006 | Incidencia funcional | Registro de un error o comportamiento inesperado | Proceso externo propuesto; no existe módulo interno de tickets |
-| REQ-007 | Mejora funcional | Solicitud de una nueva función o modificación | Proceso externo propuesto y sujeto a evaluación |
+| REQ-006 | Incidencia funcional | Registro de un error o comportamiento inesperado | Gestión externa mediante GitHub Issues y plantilla versionada |
+| REQ-007 | Mejora funcional | Solicitud de una nueva función o modificación | Gestión externa mediante Issue/RFC y evaluación del equipo |
 
 **Alta de empleados y clientes.**  
 La aplicación permite que un administrador registre empleados. Los clientes pueden crear una solicitud de registro y quedan sujetos a aprobación o rechazo. Estas funciones deben diferenciarse de la modificación de roles o permisos, que no está implementada dinámicamente.
@@ -352,7 +337,7 @@ Los estados recomendados para el seguimiento externo de una solicitud son:
 | En validación | Se revisan pruebas y criterios de aceptación |
 | Cerrada | Fue atendida y cuenta con evidencia de cierre |
 
-Estos estados se proponen como parte del procedimiento organizacional y no como estados almacenados actualmente por un módulo de tickets.
+Estos estados se gestionan externamente y no como entidades almacenadas dentro de Minerva. La simulación académica Issue #1 conserva evidencia del cierre del proceso.
 
 ## 8.2. Proceso de Gestión de Cambios (Infraestructura y Aplicaciones)
 
@@ -380,7 +365,7 @@ Despliegue controlado
 Verificación y cierre
 ~~~
 
-Este proceso se apoya en Git, GitHub Actions, pruebas automatizadas, migraciones Flyway y despliegues manuales en Railway.
+Este proceso se apoya en Git, GitHub Actions, pruebas automatizadas, CodeQL, migraciones Flyway y el despliegue automático de la rama `main` en Railway.
 
 ### 8.2.1. Registro de la solicitud de cambio (RFC)
 
@@ -440,7 +425,7 @@ El procedimiento técnico recomendado es:
 5. integrar el cambio en la rama correspondiente;
 6. ejecutar GitHub Actions;
 7. revisar el resultado de la suite automatizada;
-8. desplegar manualmente en Railway cuando la versión esté aprobada;
+8. integrar en `main` para activar el despliegue automático de Railway cuando la versión esté aprobada;
 9. verificar el comportamiento productivo;
 10. conservar evidencia del resultado.
 
@@ -450,7 +435,7 @@ En la versión actual se dispone de las migraciones V1 a V13. Flyway verifica el
 
 ### 8.2.4. Plan de retorno o reversión (rollback)
 
-La recuperación ante un cambio defectuoso se plantea actualmente como un procedimiento manual. No existe un rollback automático configurado ni evidencia de una recuperación automatizada de la base de datos.
+La recuperación de una versión defectuosa de la aplicación requiere una decisión manual, aunque Railway conserva despliegues aptos para rollback o redeploy. La base de datos dispone de backup diario cifrado y restore drill automatizado en PostgreSQL 18 efímero; esta prueba demuestra recuperabilidad técnica del artefacto, pero no constituye una restauración productiva ni un rollback automático del esquema.
 
 El procedimiento propuesto comprende:
 
@@ -465,7 +450,7 @@ El procedimiento propuesto comprende:
 
 La reversión del código no implica necesariamente la reversión del esquema. Si una migración ya modificó datos o estructuras, debe evaluarse una migración correctiva compatible.
 
-La disponibilidad de respaldos y la restauración de PostgreSQL deben verificarse y documentarse antes de presentarlas como mecanismos operativos garantizados. En consecuencia, este documento no afirma que exista una estrategia de recuperación ante desastres completamente probada.
+Los respaldos y el restore drill cuentan con evidencia reproducible. Aun así, no se afirma un RTO productivo, alta disponibilidad o failover: esas capacidades exigen una recuperación controlada del servicio completo y mediciones adicionales.
 
 
 
@@ -473,394 +458,263 @@ La disponibilidad de respaldos y la restauración de PostgreSQL deben verificars
 
 # 9. CAPÍTULO IX: INTEGRACIÓN CONTINUA Y DESPLIEGUE
 
-Este capítulo describe el proceso técnico utilizado para integrar cambios, ejecutar pruebas y desplegar Minerva. A diferencia del capítulo 7, que presenta resultados y evidencias, este capítulo explica el flujo operativo.
-
-La versión actual cuenta con integración continua mediante GitHub Actions y despliegue manual mediante Railway CLI. Por ello, no se utiliza la expresión “despliegue continuo automatizado” para describir el estado actual.
+Este capítulo describe el flujo técnico utilizado para integrar cambios, verificar la calidad y desplegar Minerva. La versión evaluada cuenta con integración continua y despliegue automático de la rama `main` hacia Railway. La automatización no elimina la revisión humana: un cambio solo se considera apto cuando las pruebas, los controles operativos y el análisis de seguridad finalizan satisfactoriamente.
 
 ## 9.1. Pipeline de Integración Continua (CI) y Automatización
 
-El código se administra en GitHub. La rama Diego contiene la versión utilizada para esta entrega. Los cambios se organizan mediante commits convencionales que describen su intención, por ejemplo, funcionalidades, correcciones, pruebas o modificaciones de base de datos.
-
-El pipeline actual puede representarse así:
+El código se administra en el repositorio privado `diego1998z/minerva-sistema-distribucion`. La rama predeterminada `main` representa la versión de entrega. Los cambios se registran mediante commits convencionales y cada push activa las verificaciones reproducibles.
 
 ~~~text
-Cambio en el código
+Cambio versionado
         ↓
-Commit convencional
-        ↓
-Push a la rama Diego o Pull Request
+Push a main o Pull Request
         ↓
 GitHub Actions
+        ├── Pruebas Java 25 / Maven Wrapper / PostgreSQL Testcontainers
+        ├── Pruebas JavaScript
+        ├── Controles operativos estáticos
+        ├── Javadoc con doclint estricto
+        └── CodeQL Java/Kotlin y JavaScript/TypeScript
         ↓
-Configuración de Eclipse Temurin Java 25
+Resultado verificable
         ↓
-Ejecución de Maven Wrapper
-clean test
+Railway despliega main automáticamente
         ↓
-Resultado de integración continua
-        ↓
-Revisión manual
-        ↓
-Despliegue mediante Railway CLI
-        ↓
-Verificación de producción
+Healthcheck /livez y verificación /readyz
 ~~~
 
-La ejecución de clean test compila el código, compila las pruebas y ejecuta la suite Java. Cuando una prueba falla, GitHub Actions marca la ejecución como fallida y proporciona los registros para revisar el problema.
+La ejecución consolidada 46231678372 registró 163 pruebas Java aprobadas, 22 pruebas JavaScript aprobadas, controles operativos satisfactorios y Javadoc generado. CodeQL se ejecutó en el run 46231678322. El análisis Java/Kotlin conserva un hallazgo conocido sobre CSRF deshabilitado; no fue ocultado. La decisión se justifica mediante el modelo JWT Bearer stateless y pruebas compensatorias documentadas. JavaScript/TypeScript no registró hallazgos.
 
-Actualmente, el workflow no incluye:
+![Evidencia de integración continua](figuras/fig-ci-final.png)
 
-- despliegue automático a Railway;
-- ejecución de las pruebas JavaScript;
-- análisis automatizado de vulnerabilidades;
-- análisis de imágenes de contenedor;
-- rollback automático;
-- promoción automática entre ambientes.
+Figura 10. Jobs satisfactorios de pruebas Java, frontend, controles operativos y Javadoc.
 
-Estas capacidades pueden incorporarse gradualmente. Su ausencia no impide utilizar integración continua, pero limita el alcance del pipeline actual.
+Fuente: Elaboración propia a partir de GitHub Actions.
 
-[INSERTAR FIGURA 10 AQUÍ: captura de GitHub Actions donde se observen la rama Diego, el workflow ejecutado y el estado verde o exitoso]
+![Evidencia del análisis CodeQL](figuras/fig-codeql-final.png)
 
-Figura 10. Ejecución satisfactoria del pipeline de integración continua.
+Figura 11. Análisis CodeQL y tratamiento documentado del hallazgo CSRF.
 
-Fuente: Elaboración propia a partir del sistema Minerva.
+Fuente: Elaboración propia a partir de GitHub Actions y los artifacts SARIF.
+
+El pipeline actual incluye pruebas Java y JavaScript, CodeQL, Dependabot, validaciones operativas y documentación Javadoc. No incluye análisis de imagen de contenedor, rollback automático ni promoción entre staging y producción. Estas capacidades se mantienen como mejoras y no se presentan como controles activos.
 
 ## 9.2. Herramientas y Mejores Prácticas de Despliegue
 
-Minerva utiliza herramientas orientadas a compilación, persistencia, seguridad, reportes, registros y observabilidad.
-
 | Herramienta o biblioteca | Uso en Minerva | Estado |
 |---|---|---|
-| Java 25 | Plataforma principal de ejecución | Implementado |
-| Spring Boot 4.0.0 | Configuración y ejecución de la aplicación | Implementado |
-| Spring Security | Autenticación JWT y autorización por roles y permisos | Implementado |
-| PostgreSQL | Persistencia relacional | Implementado |
-| Flyway | Versionamiento y aplicación de migraciones V1 a V13 | Implementado |
-| Apache POI | Generación de reportes XLSX | Implementado |
-| Apache Commons CSV | Generación de reportes CSV | Implementado |
-| Google Guava | Utilidades de apoyo para procesamiento | Implementado |
-| Logback | Registro de eventos operativos y errores | Implementado |
-| Micrometer | Instrumentación y métricas | Implementado |
-| Spring Boot Actuator | Endpoints operativos y de observabilidad | Implementado |
-| Prometheus | Formato y exposición de métricas | Implementado |
-| Testcontainers | PostgreSQL aislado para pruebas de integración | Implementado |
-| GitHub Actions | Integración continua | Implementado |
-| Railway CLI | Despliegue manual | Implementado |
+| Java 25 / Spring Boot 4 | Plataforma de backend y frontend integrado | Implementado |
+| Maven Wrapper | Compilación y pruebas reproducibles | Implementado |
+| PostgreSQL / Flyway V1–V13 | Persistencia y migraciones versionadas | Implementado |
+| Spring Security / JWT / BCrypt | Autenticación y autorización | Implementado |
+| Testcontainers PostgreSQL 17 | Integración aislada y reproducible | Implementado |
+| GitHub Actions | CI, CodeQL, Javadoc, liveness y backup | Implementado |
+| Dependabot | Revisión periódica de Maven, Actions y Docker | Implementado |
+| Docker multi-stage | Imagen Java con ejecución non-root | Implementado |
+| Railway | Despliegue automático de `main`, logs y healthcheck | Implementado |
+| Actuator / Micrometer / Prometheus | Salud y métricas | Implementado |
+| Logback JSON / MDC | Logs estructurados y correlación | Implementado |
+| Apache JMeter | Smoke test público y planes controlados | Implementado |
+| Backup / restore drill | Respaldo cifrado y restauración aislada | Implementado |
 
-El uso de estas bibliotecas responde a responsabilidades específicas. Apache POI y Commons CSV se encuentran detrás de adaptadores de salida para reportes, mientras que la aplicación invoca contratos definidos en sus puertos. De esta manera, las tecnologías de generación de archivos permanecen separadas de las reglas del dominio.
+Las tecnologías externas permanecen detrás de adaptadores o configuraciones de infraestructura. El dominio y los casos de uso no dependen directamente de Railway, GitHub Actions, JPA o los generadores de archivos.
 
-Logback registra eventos y errores relevantes. La información sensible, como contraseñas o tokens, no debe incluirse en los mensajes de log.
-
-### 9.2.1. Arquitectura de entornos (Environment Management)
-
-La versión actual distingue tres contextos principales:
+### 9.2.1. Arquitectura de entornos
 
 | Entorno | Configuración | Finalidad |
 |---|---|---|
-| Local | Java 25 y PostgreSQL configurable mediante variables de entorno | Desarrollo y validación manual |
-| Integración automatizada | Java 25, Spring Boot Test, Testcontainers y PostgreSQL 17 | Pruebas reproducibles y aisladas |
-| Producción | Railway, Java 25, Spring Boot y PostgreSQL administrado | Operación del sistema desplegado |
+| Local | Java 25 y PostgreSQL configurable | Desarrollo |
+| Integración | GitHub Actions, Java 25, Testcontainers y PostgreSQL 17 | Pruebas reproducibles |
+| Restore drill | PostgreSQL 18 efímero en GitHub Actions | Verificar recuperabilidad sin tocar producción |
+| Producción | Railway, Java 25 y PostgreSQL 18.7 | Operación desplegada |
 
-No existe evidencia de un ambiente staging independiente. En consecuencia, no debe presentarse como un entorno actualmente operativo.
+No existe un ambiente staging independiente demostrado. Testcontainers y el restore drill reducen riesgos, pero no sustituyen un staging equivalente a producción.
 
-Las configuraciones sensibles se externalizan mediante variables de entorno. El archivo de configuración define valores y referencias, pero las credenciales productivas son proporcionadas por Railway.
+Railway construye el módulo desde `/minerva`, consulta `/livez` como healthcheck y aplica una política `ON_FAILURE` con hasta tres reintentos. La aplicación sirve la API y el frontend dentro del mismo artefacto. Las credenciales productivas se suministran mediante variables y secretos; no se almacenan en el repositorio.
 
-El frontend se distribuye dentro del mismo artefacto Spring Boot. Esta decisión simplifica el despliegue inicial porque no requiere servicios independientes para frontend y backend. Como consecuencia, ambos componentes siguen el mismo ciclo de publicación.
+### 9.2.2. Seguridad del pipeline (DevSecOps)
 
-### 9.2.2. Seguridad en el pipeline (DevSecOps)
+Los controles implementados incluyen:
 
-Las prácticas de seguridad implementadas incluyen:
+- secretos fuera del repositorio y escaneo con Gitleaks durante la preparación de la entrega;
+- GitHub Actions con permisos mínimos;
+- análisis CodeQL para Java/Kotlin y JavaScript/TypeScript;
+- Dependabot para Maven, Actions y Docker;
+- pruebas de autenticación, autorización, 401, 403 y aislamiento de Actuator;
+- JWT Bearer, BCrypt, sesiones stateless y validación de entradas;
+- sanitización de fórmulas en archivos exportados;
+- contenedor multi-stage ejecutado como usuario no root;
+- logs JSON sin tokens, contraseñas o cadenas de conexión;
+- backup cifrado, hash SHA-256 y artifact sin dump plano.
 
-- exclusión de credenciales del repositorio;
-- configuración de secretos mediante variables de entorno;
-- autenticación JWT;
-- hash de contraseñas con BCrypt;
-- autorización por roles y permisos;
-- validación de datos de entrada;
-- protección de endpoints;
-- migraciones versionadas;
-- pruebas automatizadas de respuestas 401 y 403;
-- sanitización de contenido exportado a hojas de cálculo;
-- registro de operaciones relevantes.
+El hallazgo `java/spring-disabled-csrf-protection` se mantiene visible y documentado. CSRF permanece deshabilitado porque el navegador no envía credenciales de autenticación implícitas: el JWT se conserva en `sessionStorage` y se incorpora explícitamente al encabezado `Authorization`. El login no emite cookie de sesión y una cookie `JSESSIONID` aislada no autentica al usuario. Esta aceptación deberá revisarse si se incorporan cookies autenticadas o sesiones de servidor.
 
-Antes de publicar cambios, se debe comprobar que el commit no incluya:
+No se afirma “cero vulnerabilidades”. El resultado correcto es un hallazgo conocido, evaluado y aceptado bajo condiciones concretas, con controles compensatorios y pruebas automatizadas.
 
-- contraseñas;
-- claves JWT;
-- tokens;
-- archivos .env;
-- respaldos de base de datos;
-- logs con información sensible;
-- carpetas de compilación;
-- configuraciones locales del editor;
-- archivos de error de la máquina virtual.
+### 9.2.3. Recuperación ante fallos
 
-Actualmente no se encuentran implementados análisis automatizados mediante Dependabot, CodeQL, Snyk u OWASP Dependency Check. Tampoco se dispone de análisis automático de la imagen del contenedor. Estas medidas se consideran mejoras pendientes.
+Ante un despliegue defectuoso se aplica el siguiente procedimiento:
 
-Una evolución recomendada del pipeline sería:
+1. consultar `/livez` y `/readyz`;
+2. revisar logs JSON y `X-Request-ID`;
+3. identificar el commit y despliegue relacionados;
+4. detener nuevos cambios mientras se diagnostica;
+5. utilizar rollback o redeploy de Railway hacia una versión estable cuando corresponda;
+6. aplicar una migración correctiva si el problema afecta el esquema, sin modificar migraciones aplicadas;
+7. ejecutar verificaciones funcionales y de seguridad;
+8. documentar causa, solución y acción preventiva.
 
-~~~text
-Compilación
-   ↓
-Pruebas Java
-   ↓
-Pruebas JavaScript
-   ↓
-Análisis de dependencias
-   ↓
-Análisis estático
-   ↓
-Construcción de imagen
-   ↓
-Despliegue condicionado
-~~~
-
-Este flujo representa una mejora propuesta, no el comportamiento del pipeline actual.
-
-### 9.2.3. Estrategia de recuperación ante fallos y rollback manual
-
-La estrategia de recuperación actual se basa en intervención manual y revisión de evidencias. Ante un fallo después del despliegue, el equipo debe:
-
-1. consultar /livez y /readyz;
-2. revisar los logs de la aplicación;
-3. identificar si el fallo corresponde a configuración, código, base de datos o infraestructura;
-4. detener cambios adicionales hasta comprender el problema;
-5. valorar el retorno a una versión estable del servicio;
-6. aplicar una migración correctiva cuando corresponda;
-7. ejecutar verificaciones funcionales después de la recuperación;
-8. documentar la causa y las acciones realizadas.
-
-La recuperación del servicio no debe confundirse con la restauración de datos. Si un cambio afecta información persistida, debe existir un análisis específico antes de modificar o restaurar PostgreSQL.
-
-Minerva cuenta con liveness, readiness, Actuator, Micrometer y logs para apoyar el diagnóstico. Sin embargo, no dispone de rollback automático, pruebas documentadas de failover ni un procedimiento de recuperación ante desastres completamente validado.
-
-
+La recuperación de la aplicación es distinta de la restauración de datos. Minerva dispone de backup diario cifrado y restore drill en PostgreSQL 18 efímero. El drill demuestra que el artifact puede restaurarse, pero no mide un RTO productivo ni reemplaza un plan de alta disponibilidad.
 
 ---
-
 # 10. CAPÍTULO X: GESTIÓN DE CAPACIDAD Y RENDIMIENTO
 
-La gestión de capacidad permite relacionar la demanda esperada con los recursos necesarios para mantener un servicio estable. En Minerva, este análisis se presenta como una planificación técnica basada en las operaciones disponibles y los controles ya implementados.
-
-No se han ejecutado todavía pruebas formales de carga o estrés. Por ello, los escenarios, indicadores y umbrales de este capítulo se consideran objetivos de evaluación y no resultados productivos comprobados.
+La gestión de capacidad relaciona la demanda esperada con los recursos necesarios para mantener un servicio estable. Minerva dispone de controles preventivos, métricas, perfiles JMeter y una validación smoke real. Sin embargo, todavía no existe una campaña de carga prolongada que permita declarar capacidad máxima, percentiles bajo concurrencia o un SLA histórico.
 
 ## 10.1. Análisis de Capacidad del Servicio
 
-El análisis considera las operaciones que pueden generar consumo de CPU, memoria, conexiones, almacenamiento y transferencia de datos. También identifica límites preventivos incorporados para evitar consultas o archivos excesivamente grandes.
+Producción utiliza una réplica del backend y una instancia PostgreSQL. Esta configuración es suficiente para la versión académica operativa, pero no representa alta disponibilidad.
 
-La configuración productiva utiliza una réplica del servicio. Esta condición es suficiente para la versión inicial, pero no representa alta disponibilidad. La necesidad de escalamiento deberá determinarse mediante mediciones reales.
-
-### 10.1.1. Demanda del servicio
-
-La demanda proviene de cuatro grupos principales de usuarios:
+### 10.1.1. Demanda y operaciones relevantes
 
 | Rol | Operaciones representativas |
 |---|---|
 | ADMIN | Supervisión, usuarios, productos, inventario, pedidos, ventas y reportes |
-| VENDEDOR | Consulta y actualización de pedidos, ventas y clientes |
-| ALMACENISTA | Registro de productos, entradas, pérdidas y consulta del historial |
-| CLIENTE | Catálogo, carrito, creación de pedidos y consulta de sus operaciones |
+| VENDEDOR | Pedidos, ventas y clientes según permisos |
+| ALMACENISTA | Productos, entradas, pérdidas e historial |
+| CLIENTE | Catálogo, carrito, pedidos propios |
 
-Las operaciones con mayor impacto potencial son:
+Las operaciones con mayor impacto potencial son la autenticación simultánea, consulta del catálogo, confirmación de pedidos, actualización concurrente de stock, consultas filtradas y generación de CSV/XLSX. La exportación se limita a 5.000 movimientos para evitar archivos y consumos de memoria excesivos.
 
-- autenticación simultánea;
-- consulta del catálogo con imágenes;
-- creación de pedidos;
-- transición de estados de pedidos;
-- actualización de stock;
-- consultas filtradas del historial;
-- exportación de reportes CSV/XLSX;
-- consultas de bajo stock;
-- acceso concurrente a PostgreSQL.
+### 10.1.2. Evidencia de rendimiento disponible
 
-La exportación XLSX puede requerir mayor memoria que una respuesta JSON habitual porque genera un archivo binario. Para limitar el riesgo, cada reporte admite como máximo 5.000 movimientos.
+El perfil `public-smoke.jmx` ejecutó un usuario y una iteración sobre tres endpoints de lectura:
 
-### 10.1.2. Escenarios de evaluación
+| Solicitud | Resultado | Tiempo observado |
+|---|---:|---:|
+| `GET /` | HTTP 200 | 784 ms |
+| `GET /livez` | HTTP 200 | 323 ms |
+| `GET /readyz` | HTTP 200 | 325 ms |
 
-Los siguientes escenarios se proponen para una futura prueba de carga:
+El resultado consolidado fue tres muestras, cero errores, promedio 477,33 ms, mínimo 323 ms y máximo 784 ms. Esta evidencia demuestra respuesta básica durante la ejecución registrada; no representa capacidad máxima ni comportamiento bajo carga.
 
-| Escenario | Usuarios concurrentes propuestos | Objetivo |
-|---|---:|---|
-| Operación básica | 5 | Verificar el comportamiento en una carga inicial |
-| Operación moderada | 15 | Observar latencia, errores y uso de recursos |
-| Operación alta | 30 | Identificar degradación y posibles cuellos de botella |
-| Estrés progresivo | Incremento controlado | Determinar el punto de saturación |
-| Recuperación | Reducción posterior de la carga | Comprobar si el servicio recupera estabilidad |
+Los perfiles y el wrapper PowerShell incorporan guardas para evitar cargas accidentales contra producción. Los escenarios de 5, 15 y 30 usuarios permanecen como pruebas controladas futuras que deben ejecutarse con cuentas y datos de demostración.
 
-Estos valores no representan la capacidad máxima de Minerva. Constituyen puntos de partida para un ensayo que deberá ejecutarse mediante una herramienta como Apache JMeter.
+### 10.1.3. Recursos y controles
 
-La prueba futura deberá incluir combinaciones de operaciones y no solamente solicitudes repetidas a un endpoint. Por ejemplo:
-
-- inicio de sesión;
-- consulta de productos;
-- creación de pedidos;
-- consulta de historial;
-- registro de entradas;
-- exportación de reportes.
-
-Antes de ejecutar la prueba deben prepararse datos controlados y cuentas específicas, evitando utilizar credenciales productivas reales.
-
-### 10.1.3. Recursos que deben evaluarse
-
-| Recurso | Qué debe observarse | Riesgo asociado |
-|---|---|---|
-| CPU | Uso promedio y picos | Procesamiento lento o saturación |
-| Memoria | Consumo y crecimiento durante operaciones | Agotamiento de memoria |
-| Conexiones PostgreSQL | Uso simultáneo y tiempos de espera | Bloqueo o rechazo de conexiones |
-| Almacenamiento | Crecimiento de datos, logs y archivos temporales | Falta de espacio |
-| Red | Transferencia y latencia | Descargas lentas o timeouts |
-| Tiempo de respuesta | Promedio, máximo y percentil 95 | Degradación percibida |
-| Errores HTTP | Cantidad y distribución por código | Fallos funcionales o de capacidad |
-| Rendimiento de consultas | Duración de consultas frecuentes | Cuellos de botella en persistencia |
-| Generación de reportes | Tiempo, memoria y tamaño del archivo | Consumo elevado de recursos |
-| Bloqueos y concurrencia | Esperas y conflictos transaccionales | Reducción del rendimiento |
-
-Los resultados deben distinguir entre errores funcionales, rechazos esperados y fallos de infraestructura. Por ejemplo, una respuesta controlada por superar 5.000 filas no debe interpretarse de la misma manera que un error HTTP 500.
-
-### 10.1.4. Criterios de rendimiento y crecimiento
-
-Minerva incorpora controles preventivos para reducir consultas y archivos excesivos:
-
-| Control implementado | Aplicación |
+| Recurso o riesgo | Control/evidencia actual |
 |---|---|
-| Paginación del historial | Máximo de 100 registros por página |
-| Límite de reportes | Máximo de 5.000 movimientos |
-| Detección de exceso | Consulta de hasta 5.001 registros sin conteo total |
-| Filtros | Producto, tipo, origen y rango de fechas |
-| Índices de base de datos | Apoyo a pedidos, inventario, bajo stock y auditoría |
-| Control transaccional | Protección de operaciones críticas |
-| Prevención de sobreventa | Validación y concurrencia sobre stock |
-| Liveness y readiness | Verificación del estado básico del servicio |
-| Auditoría de exportaciones | Registro de duración, resultado y cantidad de filas |
+| CPU y memoria | Métricas Railway y JVM/Actuator |
+| Conexiones PostgreSQL | Readiness y métricas de datasource |
+| Consultas/archivos grandes | Paginación y límite de 5.000 movimientos |
+| Sobreventa | Prueba concurrente e integridad transaccional |
+| Errores HTTP | Logs JSON y métricas HTTP |
+| Latencia | Histograma HTTP y planes JMeter |
+| Reportes | Duración, resultado y filas en logs/métricas |
+| Disponibilidad básica | `/livez`, `/readyz` y workflow cada 30 minutos |
+| Recuperabilidad | Backup diario y restore drill aislado |
 
-Los objetivos propuestos son:
+Los resultados deben distinguir errores funcionales, rechazos esperados y fallos de infraestructura. Una respuesta controlada por superar un límite no equivale a un HTTP 500.
 
-| Indicador | Objetivo inicial | Estado |
+### 10.1.4. Objetivos y límites de interpretación
+
+| Indicador | Objetivo inicial | Evidencia actual |
 |---|---|---|
-| Tiempo de respuesta | Menor a 3 segundos para operaciones habituales | Pendiente de medición formal |
-| Disponibilidad | Igual o superior a 95 % | Pendiente de monitoreo histórico |
-| Errores bajo carga | Umbral por definir después de establecer una línea base | Pendiente |
-| Uso de CPU | Umbral por definir según recursos asignados | Pendiente |
-| Uso de memoria | Umbral por definir según recursos asignados | Pendiente |
-| Almacenamiento disponible | Umbral por definir según crecimiento observado | Pendiente |
-| Percentil 95 | Valor por determinar mediante pruebas | Pendiente |
-| Usuarios máximos | Capacidad aún no determinada | Pendiente |
+| Tiempo habitual | menor a 3 s | smoke público por debajo de 1 s en tres GET |
+| Disponibilidad | igual o superior a 95 % | sondas exitosas; sin historial suficiente para SLA |
+| Errores smoke | 0 % | 0/3 en la ejecución registrada |
+| Readiness | `UP` | verificado en producción |
+| Capacidad concurrente | por determinar | requiere campaña controlada |
+| p95 bajo carga | por determinar | requiere campaña controlada |
+| Reportes | máximo 5.000 movimientos | implementado y probado |
 
-Los valores de tres segundos y 95 % se consideran objetivos del servicio. No se presentan como resultados alcanzados porque aún no existe evidencia histórica suficiente.
-
-El crecimiento debe evaluarse antes de incrementar recursos. Si aparece degradación, primero corresponde identificar la causa: consultas sin índices, tamaño de respuestas, generación de archivos, número de conexiones, bloqueos, consumo de memoria o limitaciones de infraestructura.
+Los tiempos del smoke no deben extrapolarse a operaciones autenticadas, escrituras o carga concurrente. Los umbrales de CPU, memoria y conexiones deben ajustarse después de obtener una línea base productiva.
 
 ## 10.2. Planificación y Herramientas de Monitoreo de Desempeño
 
-El monitoreo debe combinar información de la aplicación, la infraestructura y PostgreSQL. En la versión actual existen mecanismos básicos de observabilidad, pero no una plataforma completa de alertas o dashboards históricos.
-
-### 10.2.1. Herramientas implementadas y propuestas
+### 10.2.1. Herramientas implementadas
 
 | Herramienta | Finalidad | Estado |
 |---|---|---|
-| Spring Boot Actuator | Exponer información operativa y endpoints de salud | Implementado |
-| Micrometer | Instrumentar métricas de la aplicación | Implementado |
-| Prometheus | Exponer métricas en formato compatible | Implementado |
-| Logback | Registrar eventos, errores y operaciones | Implementado |
-| /livez | Comprobar que el proceso está activo | Implementado |
-| /readyz | Comprobar que el servicio está preparado | Implementado |
-| Railway | Consultar despliegues, logs y consumo disponible | Implementado |
-| Apache JMeter | Ejecutar pruebas de carga y estrés | Propuesto |
-| Grafana | Visualizar series históricas y dashboards | Pendiente |
-| Alertas automáticas | Notificar sobre umbrales críticos | Pendiente |
-| Monitoreo externo | Medir disponibilidad desde fuera de Railway | Pendiente |
-| Revisión sistemática de PostgreSQL | Analizar conexiones y consultas | Propuesta |
+| Spring Boot Actuator | Salud y métricas operativas | Implementado |
+| Micrometer / Prometheus | Métricas JVM, HTTP y de negocio | Implementado |
+| Logs JSON / MDC | Eventos y correlación | Implementado |
+| `/livez` y `/readyz` | Vida y preparación | Implementado |
+| GitHub Actions | Liveness cada 30 min | Implementado |
+| Railway | Despliegues, logs y recursos | Implementado |
+| Apache JMeter | Smoke real y planes controlados | Implementado |
+| Reglas Prometheus | Umbrales versionados | Preparadas, no conectadas a Alertmanager |
+| Grafana / almacenamiento histórico | Dashboards y tendencias | No implementado |
 
-La exposición de métricas no equivale a una solución de monitoreo completa. Para obtener tendencias se necesita recolectar, almacenar y visualizar las métricas durante un periodo representativo.
+La exposición de métricas no equivale a almacenamiento histórico. El documento distingue controles activos de reglas preparadas.
 
-### 10.2.2. Indicadores y umbrales de seguimiento
+### 10.2.2. Indicadores y umbrales iniciales
 
-| Indicador | Fuente potencial | Umbral o criterio |
-|---|---|---|
-| Estado de liveness | /livez | Debe responder satisfactoriamente |
-| Estado de readiness | /readyz | Debe responder satisfactoriamente |
-| Tiempo de respuesta | Aplicación o prueba de carga | Objetivo inicial menor a 3 segundos |
-| Disponibilidad | Monitor externo | Objetivo inicial igual o superior a 95 % |
-| Errores HTTP 5xx | Logs y métricas | Umbral pendiente de definir |
-| Uso de CPU | Railway | Umbral pendiente de definir |
-| Uso de memoria | Railway/JVM | Umbral pendiente de definir |
-| Conexiones PostgreSQL | Base de datos | Umbral pendiente de definir |
-| Espacio disponible | PostgreSQL/Railway | Umbral pendiente de definir |
-| Duración de reportes | Logs de exportación | Línea base pendiente |
-| Cantidad de filas exportadas | Auditoría de reportes | Máximo de 5.000 |
-| Solicitudes concurrentes | JMeter | Capacidad pendiente de determinar |
+| Indicador | Normal | Advertencia | Crítico |
+|---|---|---|---|
+| Tiempo de respuesta | < 2 s | 2–3 s | > 3 s |
+| Disponibilidad | ≥ 95 % | tendencia descendente | servicio inaccesible |
+| CPU | < 80 % | > 80 % durante 5 min | saturación sostenida |
+| Memoria | < 85 % | > 85 % durante 5 min | agotamiento |
+| Errores técnicos | ≤ 1 % | > 1 % en 5 min | crecimiento de 5xx |
+| Readiness | `UP` | intermitente | `DOWN` |
+| Inventario | sin diferencias | diferencia en revisión | stock negativo/doble descuento |
+| Backup diario | ejecución satisfactoria | retraso | fallo o artifact inválido |
 
-Los umbrales pendientes deben establecerse después de obtener una línea base. Fijar valores sin conocer los recursos productivos y el comportamiento real podría generar alertas irrelevantes o ignorar riesgos importantes.
+Estos valores son umbrales iniciales y no resultados históricos. Deben recalibrarse con una línea base.
 
 ### 10.2.3. Frecuencia y responsables
 
-La frecuencia definitiva y los responsables deben ser acordados por el equipo. No se presentan como prácticas ya ejecutadas si no existe evidencia.
-
-| Actividad | Momento recomendado | Responsable propuesto | Estado |
+| Actividad | Frecuencia | Responsable | Evidencia |
 |---|---|---|---|
-| Verificación de CI | Antes de desplegar | Integrante encargado del cambio | Aplicable |
-| Revisión de /livez y /readyz | Después de cada despliegue | Integrante que realiza el despliegue | Aplicable |
-| Revisión de logs | Ante errores o comportamiento inesperado | Equipo técnico | Aplicable |
-| Revisión de recursos Railway | Frecuencia por definir | Equipo técnico | Pendiente de formalización |
-| Revisión de PostgreSQL | Frecuencia por definir | Responsable técnico designado | Pendiente |
-| Pruebas de carga | Antes de incrementos importantes de uso | Equipo técnico | Pendiente |
-| Revisión de capacidad | Periodicidad por definir | Equipo del proyecto | Pendiente |
-| Simulación de recuperación | Periodicidad por definir | Equipo técnico | Pendiente |
+| Liveness externo | cada 30 minutos | Infraestructura | GitHub Actions |
+| Health/readiness | despliegues e incidentes | Administrador/equipo técnico | respuesta de endpoints |
+| CI y CodeQL | cada cambio en main/PR | Responsable del cambio | runs de Actions |
+| Revisión de logs | ante alertas/incidentes | Backend/soporte | logs saneados |
+| Backup + restore drill | diario | Infraestructura | artifact y reporte |
+| Métricas/capacidad | semanal/mensual | Equipo técnico | informe de tendencia |
+| JMeter controlado | antes de cambios relevantes | Pruebas | JTL/reporte saneado |
 
-La definición formal debe incluir quién revisa, qué evidencia conserva, cómo se comunica una alerta y cuál es el procedimiento de escalamiento.
+Los responsables nominales deben completarse con la asignación real del equipo antes de entregar.
 
-### 10.2.4. Procedimiento de atención y mejora
+### 10.2.4. Procedimiento de mejora
 
-Ante una degradación o incidente de capacidad, se propone el siguiente procedimiento:
+1. detectar la anomalía mediante logs, métricas, health checks o reporte;
+2. registrar evidencia y correlación;
+3. clasificar impacto y prioridad;
+4. diagnosticar código, base de datos, infraestructura y cambios recientes;
+5. contener la operación si existe riesgo de inconsistencia;
+6. corregir mediante cambio versionado;
+7. validar con CI y pruebas específicas;
+8. desplegar desde `main`;
+9. comprobar salud y flujo afectado;
+10. documentar causa y prevención.
 
-1. **Detectar.** Identificar la anomalía mediante logs, métricas, endpoints de salud o reporte de un usuario.
-2. **Registrar.** Documentar la operación afectada, momento, síntomas y evidencia disponible.
-3. **Clasificar.** Determinar si el problema es funcional, de seguridad, rendimiento, base de datos o infraestructura.
-4. **Diagnosticar.** Revisar logs, consultas, recursos, conexiones, bloqueos y cambios recientes.
-5. **Contener.** Limitar la operación afectada cuando exista riesgo de inconsistencia.
-6. **Corregir.** Aplicar una modificación controlada en código, configuración, consulta o infraestructura.
-7. **Validar.** Ejecutar pruebas automatizadas y verificar el comportamiento después del cambio.
-8. **Desplegar.** Publicar la solución siguiendo el proceso descrito en el capítulo 9.
-9. **Comprobar.** Revisar los endpoints de estado y el flujo funcional afectado.
-10. **Documentar.** Registrar la causa, solución, evidencia y acción preventiva.
-
-Las acciones de mejora pueden comprender:
-
-- optimización de consultas;
-- incorporación de índices;
-- reducción del tamaño de respuestas;
-- ajuste de paginación;
-- revisión del pool de conexiones;
-- optimización de reportes;
-- escalamiento de recursos;
-- incorporación de réplicas;
-- configuración de alertas;
-- automatización del despliegue;
-- establecimiento de un ambiente staging.
-
-La selección de una medida debe basarse en evidencia. Aumentar recursos sin identificar el cuello de botella puede elevar costos sin resolver el problema.
+Las mejoras pueden incluir índices, optimización de consultas, reducción de respuestas, ajustes del pool, límites de recursos, staging, réplicas o alertas. Escalar sin identificar el cuello de botella puede elevar costos sin resolver el problema.
 
 ---
 
-# Lista de evidencias que debe preparar el equipo
+# Control de evidencias previo al ensamblado final
 
-Esta lista no forma parte de los capítulos y puede utilizarse como control previo a la entrega:
+## Evidencia ya disponible y saneada
 
-1. Captura del resultado de las 154 pruebas Java.
-2. Captura del resultado de las 22 pruebas JavaScript.
-3. Captura del workflow exitoso de GitHub Actions.
-4. Captura de Railway con el servicio Minerva y PostgreSQL, sin secretos.
-5. Captura de la interfaz ADMIN.
-6. Captura de la interfaz ALMACENISTA.
-7. Captura de la interfaz VENDEDOR.
-8. Captura de la interfaz CLIENTE con catálogo y carrito.
-9. Captura de la exportación CSV.
-10. Captura del XLSX con las hojas “Movimientos” y “Resumen”.
-11. Captura de /livez.
-12. Captura de /readyz.
-13. Captura del historial de movimientos con filtros.
-14. Captura de las migraciones Flyway V1 a V13, si se requiere como anexo.
-15. Captura del historial de commits de la rama Diego, si se requiere como anexo.
-16. Evidencia de una respuesta HTTP 401 y una respuesta HTTP 403, si se solicita demostrar seguridad.
-17. Cuentas de demostración preparadas por rol, comunicadas únicamente por un medio privado.
-18. Verificación de que ninguna captura muestre contraseñas, tokens, variables sensibles o datos personales innecesarios.
+1. CI Java, frontend, controles operativos y Javadoc.
+2. CodeQL Java/Kotlin y JavaScript/TypeScript.
+3. Railway backend/PostgreSQL.
+4. `/livez`, `/readyz` y `X-Request-ID`.
+5. Logs JSON estructurados.
+6. Backup cifrado y restore drill aislado.
+7. Issue #1 de simulación académica.
+8. Diagrama propio de arquitectura.
+
+## Evidencia visual todavía pendiente
+
+1. Interfaz ADMIN.
+2. Interfaz ALMACENISTA.
+3. Interfaz VENDEDOR.
+4. Interfaz CLIENTE con catálogo y carrito/pedidos.
+5. Exportación CSV y XLSX con datos de demostración.
+6. Historial de movimientos y filtros.
+7. Prometheus autenticado como ADMIN, si se incorpora al anexo visual.
+
+Las cuentas de demostración deben comunicarse por un medio privado. Ninguna captura puede mostrar contraseñas, tokens, cadenas de conexión, DNI, teléfonos o información personal innecesaria.

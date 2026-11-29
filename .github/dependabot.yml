@@ -2,7 +2,7 @@ version: 2
 updates:
   - package-ecosystem: maven
     directory: /minerva
-    target-branch: develop
+    target-branch: main
     schedule:
       interval: weekly
       day: monday
@@ -12,7 +12,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
-    target-branch: develop
+    target-branch: main
     schedule:
       interval: weekly
       day: monday
@@ -22,7 +22,7 @@ updates:
 
   - package-ecosystem: docker
     directory: /minerva
-    target-branch: develop
+    target-branch: main
     schedule:
       interval: weekly
       day: monday
