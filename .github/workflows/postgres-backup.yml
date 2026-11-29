@@ -121,7 +121,7 @@ jobs:
             -ErrorAction SilentlyContinue | Remove-Item -Force
 
       - name: Upload encrypted backup and hash
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: minerva-postgres-${{ github.run_id }}
           path: |

@@ -76,7 +76,7 @@ jobs:
         run: ./minerva/mvnw -f ./minerva/pom.xml -DskipTests javadoc:javadoc
 
       - name: Upload Javadoc artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: minerva-javadoc-${{ github.run_id }}
           path: minerva/target/reports/apidocs
