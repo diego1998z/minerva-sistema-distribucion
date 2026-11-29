@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1700" viewBox="0 0 1300 1700">
+<defs>
+ <linearGradient id="bg2" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#edf2f7"/></linearGradient>
+ <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#355b7c"/></marker>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#16324f" flood-opacity="0.15"/></filter>
+ <style>.title{font:700 38px Arial,sans-serif;fill:#17324d}.sub{font:400 20px Arial,sans-serif;fill:#536779}.h{font:700 24px Arial,sans-serif;fill:#17324d}.t{font:400 20px Arial,sans-serif;fill:#21384d}.w{font:700 22px Arial,sans-serif;fill:white}.s{font:400 17px Arial,sans-serif;fill:#4a5f72}.line{stroke:#355b7c;stroke-width:5;fill:none;marker-end:url(#a)}</style>
+</defs>
+<rect width="1300" height="1700" rx="28" fill="url(#bg2)"/>
+<text x="650" y="62" text-anchor="middle" class="title">Flujo de gestión de eventos</text>
+<text x="650" y="96" text-anchor="middle" class="sub">Clasificación, respuesta y cierre en Minerva</text>
+
+<g filter="url(#sh)"><rect x="390" y="135" width="520" height="95" rx="46" fill="#173f5f"/></g><text x="650" y="193" text-anchor="middle" class="w">Evento detectado</text>
+<path d="M650 230 L650 290" class="line"/>
+<g filter="url(#sh)"><rect x="300" y="305" width="700" height="120" rx="20" fill="#ffffff" stroke="#9db4c7" stroke-width="3"/></g>
+<text x="650" y="352" text-anchor="middle" class="h">Registrar el evento en JSON</text><text x="650" y="390" text-anchor="middle" class="s">timestamp · nivel · logger · ruta · requestId</text>
+<path d="M650 425 L650 495" class="line"/>
+<g filter="url(#sh)"><polygon points="650,500 990,630 650,760 310,630" fill="#e8f3f8" stroke="#4f8eab" stroke-width="4"/></g>
+<text x="650" y="612" text-anchor="middle" class="h">¿Qué nivel corresponde?</text><text x="650" y="648" text-anchor="middle" class="t">DEBUG · INFO · WARN · ERROR</text><text x="650" y="684" text-anchor="middle" class="s">según naturaleza, impacto y recurrencia</text>
+
+<path d="M310 630 L120 630 L120 835" class="line"/><text x="176" y="605" class="h" fill="#2d6a4f">INFO</text>
+<path d="M990 630 L1180 630 L1180 835" class="line"/><text x="1040" y="605" class="h" fill="#9c6500">WARN</text>
+<path d="M650 760 L650 835" class="line"/><text x="680" y="810" class="h" fill="#9b2226">ERROR</text>
+
+<g filter="url(#sh)"><rect x="30" y="850" width="300" height="160" rx="20" fill="#eaf6ee" stroke="#60a473" stroke-width="3"/></g>
+<text x="180" y="898" text-anchor="middle" class="h">Conservar evidencia</text><text x="180" y="937" text-anchor="middle" class="s">Operación normal</text><text x="180" y="970" text-anchor="middle" class="s">Sin intervención inmediata</text>
+<g filter="url(#sh)"><rect x="500" y="850" width="300" height="160" rx="20" fill="#fdecec" stroke="#c75b60" stroke-width="3"/></g>
+<text x="650" y="898" text-anchor="middle" class="h">Abrir incidente</text><text x="650" y="937" text-anchor="middle" class="s">Contener y diagnosticar</text><text x="650" y="970" text-anchor="middle" class="s">Prioridad P1, P2 o P3</text>
+<g filter="url(#sh)"><rect x="970" y="850" width="300" height="160" rx="20" fill="#fff5df" stroke="#d49b3b" stroke-width="3"/></g>
+<text x="1120" y="898" text-anchor="middle" class="h">Revisar recurrencia</text><text x="1120" y="937" text-anchor="middle" class="s">Aplicar prevención</text><text x="1120" y="970" text-anchor="middle" class="s">Escalar si aumenta el impacto</text>
+
+<path d="M180 1010 L180 1105 L650 1105" class="line"/><path d="M1120 1010 L1120 1105 L650 1105" class="line"/><path d="M650 1010 L650 1105" class="line"/>
+<g filter="url(#sh)"><rect x="300" y="1120" width="700" height="120" rx="20" fill="#ffffff" stroke="#9db4c7" stroke-width="3"/></g>
+<text x="650" y="1167" text-anchor="middle" class="h">Diagnosticar y corregir</text><text x="650" y="1204" text-anchor="middle" class="s">logs · Railway · /livez · /readyz · PostgreSQL</text>
+<path d="M650 1240 L650 1305" class="line"/>
+<g filter="url(#sh)"><polygon points="650,1310 925,1405 650,1500 375,1405" fill="#edf4ea" stroke="#6d9f65" stroke-width="4"/></g>
+<text x="650" y="1392" text-anchor="middle" class="h">¿Servicio recuperado?</text><text x="650" y="1430" text-anchor="middle" class="s">validar salud y operación afectada</text>
+<path d="M925 1405 L1115 1405 L1115 1165 L1010 1165" class="line"/><text x="960" y="1380" class="h" fill="#9b2226">NO</text>
+<path d="M650 1500 L650 1560" class="line"/><text x="680" y="1545" class="h" fill="#2d6a4f">SÍ</text>
+<g filter="url(#sh)"><rect x="360" y="1570" width="580" height="90" rx="44" fill="#173f5f"/></g>
+<text x="650" y="1612" text-anchor="middle" class="w">Cerrar y documentar</text><text x="650" y="1642" text-anchor="middle" class="w" style="font-size:18px;font-weight:400">RCA para P1 o eventos repetitivos</text>
+</svg>
