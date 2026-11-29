@@ -30,6 +30,7 @@ tmp/
 **/tmp/
 
 # Test and performance runtime results
+.artifact-audit/
 *.jtl
 **/jmeter-report/
 **/performance/jmeter/report/
