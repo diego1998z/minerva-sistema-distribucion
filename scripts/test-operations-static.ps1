@@ -36,7 +36,11 @@ foreach ($needle in @('pg_dump', 'Get-FileHash', 'RetentionDays', 'RequireEncryp
 foreach ($needle in @('pg_restore', 'ConfirmRestore', 'La base de destino no está vacía', 'rechaza destinos')) {
     if (-not $restore.Contains($needle)) { throw "El restore no contiene la guarda requerida: $needle" }
 }
-foreach ($needle in @('RAILWAY_DATABASE_PUBLIC_URL', 'BACKUP_ENCRYPTION_PASSWORD', 'upload-artifact')) {
+foreach ($needle in @(
+    'RAILWAY_DATABASE_PUBLIC_URL', 'BACKUP_ENCRYPTION_PASSWORD', 'postgres:18',
+    'restore-postgres.ps1', 'expectedStructurePresent', 'if: always()',
+    '*.dump.enc.sha256', 'restore-verification.json', 'upload-artifact'
+)) {
     if (-not $workflow.Contains($needle)) { throw "El workflow no contiene: $needle" }
 }
 

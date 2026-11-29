@@ -102,6 +102,12 @@ destino vacío y declaración explícita para un host remoto. Rechaza destinos q
 parecen productivos o Railway. El procedimiento completo está en
 `minerva/docs/backup-restore-runbook.md`.
 
+Como verificación técnica adicional, cada ejecución del workflow restaura el
+dump en un PostgreSQL 18 efímero del runner, valida estructura esperada y borra
+siempre el dump plano temporal. Solo se publica el respaldo cifrado, el hash y
+un reporte sin datos de negocio. Este drill aislado valida recuperabilidad
+técnica, pero no constituye una restauración productiva ni una medición de RTO.
+
 La versión actual no demuestra múltiples réplicas, balanceo, failover ni rollback
 automático; por tanto, no se presenta como alta disponibilidad. Los backups
 administrados del proveedor y una copia independiente son recomendados como

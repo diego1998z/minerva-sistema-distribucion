@@ -15,7 +15,21 @@ concurrency:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    services:
+      postgres-restore:
+        image: postgres:18
+        env:
+          POSTGRES_USER: restore_verifier
+          POSTGRES_PASSWORD: restore_only_local_2026
+          POSTGRES_DB: minerva_restore_verify
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U restore_verifier -d minerva_restore_verify"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       BACKUP_DATABASE_URL: ${{ secrets.RAILWAY_DATABASE_PUBLIC_URL }}
       MINERVA_BACKUP_ENCRYPTION_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
@@ -39,18 +53,80 @@ jobs:
           echo "/usr/lib/postgresql/18/bin" >> "$GITHUB_PATH"
 
       - name: Create encrypted backup
+        id: backup
         shell: pwsh
         env:
           BACKUP_OUTPUT_DIRECTORY: ${{ runner.temp }}/minerva-backups
-        run: >-
-          ./scripts/backup-postgres.ps1
-          -RetentionDays 14
-          -RequireEncryption
+        run: |
+          $started = [DateTimeOffset]::UtcNow
+          ./scripts/backup-postgres.ps1 -RetentionDays 14 -RequireEncryption
+          $duration = [int][Math]::Ceiling(([DateTimeOffset]::UtcNow - $started).TotalSeconds)
+          "duration_seconds=$duration" >> $env:GITHUB_OUTPUT
+
+      - name: Restore and verify in isolated PostgreSQL
+        id: restore
+        shell: pwsh
+        env:
+          BACKUP_OUTPUT_DIRECTORY: ${{ runner.temp }}/minerva-backups
+          RESTORE_DATABASE_URL: postgresql://restore_verifier:restore_only_local_2026@localhost:5432/minerva_restore_verify
+          PGSSLMODE: prefer
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $started = [DateTimeOffset]::UtcNow
+          $encrypted = @(Get-ChildItem -LiteralPath $env:BACKUP_OUTPUT_DIRECTORY -File -Filter '*.dump.enc')
+          if ($encrypted.Count -ne 1) { throw 'Se esperaba exactamente un dump cifrado.' }
+
+          ./scripts/restore-postgres.ps1 `
+            -BackupPath $encrypted[0].FullName `
+            -ConfirmRestore 'RESTORE minerva_restore_verify@localhost' `
+            -EnvironmentName test
+
+          $env:PGPASSWORD = 'restore_only_local_2026'
+          $structureValid = & psql `
+            --host localhost `
+            --port 5432 `
+            --username restore_verifier `
+            --dbname minerva_restore_verify `
+            --tuples-only `
+            --no-align `
+            --set ON_ERROR_STOP=1 `
+            --command "SELECT to_regclass('public.flyway_schema_history') IS NOT NULL AND to_regclass('public.app_user') IS NOT NULL AND to_regclass('public.product') IS NOT NULL;"
+          if ($LASTEXITCODE -ne 0 -or $structureValid.Trim() -ne 't') {
+            throw 'La estructura esperada no existe después del restore aislado.'
+          }
+
+          $duration = [int][Math]::Ceiling(([DateTimeOffset]::UtcNow - $started).TotalSeconds)
+          $report = [ordered]@{
+            schemaVersion = 1
+            runId = '${{ github.run_id }}'
+            verifiedAtUtc = [DateTimeOffset]::UtcNow.ToString('o')
+            isolatedDatabase = $true
+            productionRestoreAttempted = $false
+            hashVerified = $true
+            restoreCompleted = $true
+            expectedStructurePresent = $true
+            backupDurationSeconds = [int]'${{ steps.backup.outputs.duration_seconds }}'
+            restoreVerificationDurationSeconds = $duration
+          }
+          $report | ConvertTo-Json | Set-Content `
+            -LiteralPath (Join-Path $env:BACKUP_OUTPUT_DIRECTORY 'restore-verification.json') `
+            -Encoding utf8
+          "duration_seconds=$duration" >> $env:GITHUB_OUTPUT
+
+      - name: Remove plaintext restore files
+        if: always()
+        shell: pwsh
+        run: |
+          Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -File -Filter 'minerva-restore-*.dump' `
+            -ErrorAction SilentlyContinue | Remove-Item -Force
 
       - name: Upload encrypted backup and hash
         uses: actions/upload-artifact@v4
         with:
           name: minerva-postgres-${{ github.run_id }}
-          path: ${{ runner.temp }}/minerva-backups/*
+          path: |
+            ${{ runner.temp }}/minerva-backups/*.dump.enc
+            ${{ runner.temp }}/minerva-backups/*.dump.enc.sha256
+            ${{ runner.temp }}/minerva-backups/restore-verification.json
           if-no-files-found: error
           retention-days: 14

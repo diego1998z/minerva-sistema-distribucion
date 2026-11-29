@@ -59,6 +59,25 @@ contraseña. Esa ejecución utilizó el proxy anterior y no valida por sí sola 
 endpoint permanente actual; se requiere una nueva ejecución después de cargar
 el secret correspondiente a `centerbeam.proxy.rlwy.net:17980`.
 
+## Restore drill automatizado y aislado
+
+Después de crear el backup cifrado, el mismo job inicia un contenedor efímero de
+PostgreSQL 18 dentro del runner. El drill verifica el SHA-256, descifra una copia
+temporal, exige que la base local esté vacía, ejecuta `pg_restore --exit-on-error`
+y comprueba únicamente la presencia de estructura esperada. No publica filas ni
+conteos de negocio.
+
+El destino está fijado a `localhost` y usa credenciales descartables definidas
+en el workflow. `restore-postgres.ps1` rechaza hosts que parecen productivos y
+el job elimina siempre cualquier dump plano temporal mediante un paso
+`if: always()`. El artefacto contiene solamente el dump cifrado, su hash y un
+reporte JSON sanitizado del drill.
+
+Esta prueba demuestra que el artefacto puede descifrarse y restaurarse en el
+entorno efímero de GitHub Actions. **No mide un RTO productivo**, no prueba una
+recuperación en Railway y no sustituye un ensayo controlado de recuperación ante
+desastres con responsables y tiempos operativos completos.
+
 ## Backup local controlado
 
 ```powershell
