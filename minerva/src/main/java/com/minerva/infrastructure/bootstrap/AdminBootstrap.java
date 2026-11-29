@@ -77,7 +77,7 @@ public class AdminBootstrap implements CommandLineRunner {
             User admin = new User(passwordHasher, personal, username, password);
 
             userRepository.save(admin);
-            log.info("Administrador inicial creado correctamente con username '{}'.", username);
+            log.info("Administrador inicial creado correctamente.");
         } catch (DomainException e) {
             throw new IllegalStateException(
                     "No se pudo crear el administrador inicial: " + e.getMessage(),

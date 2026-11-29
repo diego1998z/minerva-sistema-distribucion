@@ -45,15 +45,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        log.debug(" Procesando solicitud: {} {}",
-                request.getMethod(), request.getRequestURI());
+        log.debug("Procesando solicitud method={} path={}",
+                request.getMethod(), LogSanitizer.sanitize(request.getRequestURI()));
 
         final String authHeader = request.getHeader(AUTH_HEADER);
 
         //bearer
         // Si no se encunetra el Authorization entonces pasa como anonimo
         if (authHeader == null || !authHeader.startsWith(BEARER_PREFIX)) {
-            log.debug("No se encontro token");
+            log.debug("Solicitud sin token Bearer method={} path={}", request.getMethod(),
+                    LogSanitizer.sanitize(request.getRequestURI()));
             filterChain.doFilter(request, response);
             return;
         }
@@ -66,7 +67,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // Aqui evito autenticar dos veces
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-                log.debug("extrayendo usuario del token: {}", username);
+                log.debug("Identidad extraída del token; validando credenciales path={}",
+                        LogSanitizer.sanitize(request.getRequestURI()));
 
                 UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
 
@@ -77,7 +79,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     return;
                 }
 
-                log.debug("token valido para: {}", username);
+                log.debug("Token válido; autenticación aceptada path={}",
+                        LogSanitizer.sanitize(request.getRequestURI()));
 
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                         userDetails,
@@ -95,19 +98,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         } catch (ExpiredJwtException e) {
             SecurityContextHolder.clearContext();
-            log.debug("Token expirado en {}", request.getRequestURI());
+            log.debug("Token expirado path={}", LogSanitizer.sanitize(request.getRequestURI()));
             errorWriter.write(response, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized",
                     "El token expiró. Iniciá sesión nuevamente.", request.getRequestURI());
             return;
         } catch (JwtException | IllegalArgumentException e) {
             SecurityContextHolder.clearContext();
-            log.debug("Token inválido en {}", request.getRequestURI());
+            log.debug("Token inválido path={}", LogSanitizer.sanitize(request.getRequestURI()));
             errorWriter.write(response, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized",
                     "El token es inválido.", request.getRequestURI());
             return;
         } catch (UsernameNotFoundException e) {
             SecurityContextHolder.clearContext();
-            log.debug("El usuario del token ya no existe o está inactivo en {}", request.getRequestURI());
+            log.debug("Identidad del token inexistente o inactiva path={}",
+                    LogSanitizer.sanitize(request.getRequestURI()));
             errorWriter.write(response, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized",
                     "El token es inválido.", request.getRequestURI());
             return;
