@@ -34,4 +34,11 @@ public class SupplierEntity {
 
     @Column(name = "registration_date", nullable = false)
     private LocalDateTime registrationDate;
+
+    @Column(name = "active", nullable = false)
+    private boolean active;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 }

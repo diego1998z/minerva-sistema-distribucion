@@ -4,6 +4,7 @@ import {money, dateTime, statusLabel} from "../../core/format.js";
 import {employeeShell} from "../../ui/shells.js";
 import {badge, button, card, errorState, heading, loadingState, table} from "../../ui/components.js";
 import {toast, confirmDialog} from "../../ui/feedback.js";
+import {quantityLabel} from "../../core/unit-format.mjs";
 
 const statusTone = status => status === "ENTREGADO" ? "success" : status === "CANCELADO" ? "error" : status === "PENDIENTE" ? "warning" : "info";
 const transitions = [
@@ -29,7 +30,7 @@ export function renderEmployeeOrderDetail({session, params}) {
       const names = new Map(products.map(product => [product.productId, product.productName]));
       const actions = allowedTransitions(session.role, order.status).map(action => actionButton(action, order.orderId));
       root.replaceChildren(
-        heading(`Pedido ${order.orderId}`, `Cliente ${order.customerId}`, actions.length ? el("div", {className: "flex flex-wrap gap-3"}, actions) : null),
+        heading(`Pedido ${order.orderId}`, order.customerName || "Cliente no disponible", actions.length ? el("div", {className: "flex flex-wrap gap-3"}, actions) : null),
         el("div", {className: "grid gap-5 md:grid-cols-4"}, [
           summary("Estado", badge(statusLabel(order.status), statusTone(order.status))),
           summary("Total", money(order.total)),
@@ -40,7 +41,7 @@ export function renderEmployeeOrderDetail({session, params}) {
           el("h2", {className: "mb-4 text-xl font-bold text-primary", text: "Productos"}),
           table([
             {label: "Producto", render: item => el("div", {}, [el("b", {text: names.get(item.productId) ?? "Producto"}), el("p", {className: "font-mono text-xs text-on-surface-variant", text: item.productId})])},
-            {label: "Cantidad", key: "quantity"},
+            {label: "Cantidad", render: item => el("span", {text: quantityLabel(item.quantity, item)})},
             {label: "Precio unitario", render: item => el("span", {text: money(item.unitPrice)})},
             {label: "Subtotal", render: item => el("b", {text: money(Number(item.quantity) * Number(item.unitPrice))})}
           ], order.details)

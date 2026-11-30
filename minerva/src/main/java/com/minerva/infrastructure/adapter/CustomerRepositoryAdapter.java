@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public class CustomerRepositoryAdapter implements CustomerRepository {
@@ -56,6 +57,16 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
     }
 
     @Override
+    public Optional<Customer> findByIdForUpdate(CustomerId id) {
+        return jpaCustomerRepository.findByIdForUpdate(id.getIdValue()).map(this::toDomain);
+    }
+
+    @Override
+    public Optional<Customer> findActiveByIdForUpdate(CustomerId id) {
+        return jpaCustomerRepository.findActiveByIdForUpdate(id.getIdValue()).map(this::toDomain);
+    }
+
+    @Override
     public Optional<Customer> findByPhoneNumber(PhoneNumber phoneNumber) {
         return jpaCustomerRepository.findByPhoneNumber(phoneNumber.getValue())
                 .map(this::toDomain);
@@ -67,6 +78,19 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
                 .stream()
                 .map(this::toDomain)
                 .toList();
+    }
+
+    @Override
+    public List<Customer> findAllActive() {
+        return jpaCustomerRepository.findAllByActiveTrueOrderByFullNameAsc().stream().map(this::toDomain).toList();
+    }
+
+    @Override
+    public List<Customer> findAllByIds(Set<CustomerId> ids) {
+        if (ids == null || ids.isEmpty()) return List.of();
+        return jpaCustomerRepository.findByCustomerIdIn(
+                        ids.stream().map(CustomerId::getIdValue).toList())
+                .stream().map(this::toDomain).toList();
     }
 
     private Customer toDomain(CustomerEntity entity) {
@@ -82,7 +106,9 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
                     entity.getAddress(),
                     entity.getDefaultDeliveryAddress(),
                     entity.getDefaultDeliveryContact(),
-                    entity.getDefaultDeliveryPhone()
+                    entity.getDefaultDeliveryPhone(),
+                    entity.isActive(),
+                    entity.getVersion()
             );
         } catch (DomainException e) {
             throw new EntityRestoreException("Error al restaurar el cliente.", e);
@@ -102,6 +128,8 @@ public class CustomerRepositoryAdapter implements CustomerRepository {
                 .defaultDeliveryAddress(customer.getDefaultDeliveryAddress().orElse(null))
                 .defaultDeliveryContact(customer.getDefaultDeliveryContact().orElse(null))
                 .defaultDeliveryPhone(customer.getDefaultDeliveryPhone().orElse(null))
+                .active(customer.isActive())
+                .version(customer.getVersion())
                 .build();
     }
 

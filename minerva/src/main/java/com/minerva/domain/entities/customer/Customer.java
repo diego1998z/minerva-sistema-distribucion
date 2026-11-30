@@ -14,18 +14,20 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 public class Customer extends Entity<CustomerId> {
-    private final FullName fullName;
+    private FullName fullName;
     // Puede ser null
     private PhoneNumber phoneNumber;
     // ------------
     private final LocalDateTime registrationDate;
-    private final String businessName;
-    private final String legalName;
-    private final String ruc;
-    private final String address;
-    private final String defaultDeliveryAddress;
-    private final String defaultDeliveryContact;
-    private final String defaultDeliveryPhone;
+    private String businessName;
+    private String legalName;
+    private String ruc;
+    private String address;
+    private String defaultDeliveryAddress;
+    private String defaultDeliveryContact;
+    private String defaultDeliveryPhone;
+    private boolean active;
+    private final Long version;
 
     public Customer(String fullName, String phoneNumber) throws InvalidDomainArgumentException {
         super(CustomerIdImpl.generate());
@@ -38,6 +40,8 @@ public class Customer extends Entity<CustomerId> {
         this.defaultDeliveryAddress = null;
         this.defaultDeliveryContact = null;
         this.defaultDeliveryPhone = null;
+        this.active = true;
+        this.version = null;
         if (phoneNumber != null) this.phoneNumber = new PhoneNumber(phoneNumber);
     }
 
@@ -58,6 +62,25 @@ public class Customer extends Entity<CustomerId> {
             String defaultDeliveryContact,
             String defaultDeliveryPhone
     ) {
+        this(customerId, fullName, phoneNumber, registrationDate, businessName, legalName, ruc, address,
+                defaultDeliveryAddress, defaultDeliveryContact, defaultDeliveryPhone, true, 0L);
+    }
+
+    public Customer(
+            CustomerId customerId,
+            FullName fullName,
+            String phoneNumber,
+            LocalDateTime registrationDate,
+            String businessName,
+            String legalName,
+            String ruc,
+            String address,
+            String defaultDeliveryAddress,
+            String defaultDeliveryContact,
+            String defaultDeliveryPhone,
+            boolean active,
+            Long version
+    ) {
         super(customerId);
         this.fullName = fullName;
         this.registrationDate = registrationDate;
@@ -68,6 +91,8 @@ public class Customer extends Entity<CustomerId> {
         this.defaultDeliveryAddress = normalizeNullable(defaultDeliveryAddress);
         this.defaultDeliveryContact = normalizeNullable(defaultDeliveryContact);
         this.defaultDeliveryPhone = normalizeNullable(defaultDeliveryPhone);
+        this.active = active;
+        this.version = version;
         try {
             if (phoneNumber != null) this.phoneNumber = new PhoneNumber(phoneNumber);
         } catch (InvalidDomainArgumentException e) {
@@ -77,6 +102,54 @@ public class Customer extends Entity<CustomerId> {
 
     public FullName getFullName() {
         return fullName;
+    }
+
+    public Result<Void> updateFullName(String value) {
+        try {
+            FullName updated = new FullName(value);
+            if (Objects.equals(fullName, updated)) return Result.fail("El nuevo nombre es igual al actual.");
+            fullName = updated;
+            return Result.success(null);
+        } catch (InvalidDomainArgumentException exception) {
+            return Result.fail(exception.getMessage());
+        }
+    }
+
+    public Result<Void> updateProfile(
+            String fullName,
+            String phoneNumber,
+            String businessName,
+            String legalName,
+            String ruc,
+            String address,
+            String defaultDeliveryAddress,
+            String defaultDeliveryContact,
+            String defaultDeliveryPhone
+    ) {
+        try {
+            FullName updatedFullName = new FullName(fullName);
+            PhoneNumber updatedPhone = normalizeNullable(phoneNumber) == null ? null : new PhoneNumber(phoneNumber);
+            String updatedBusinessName = normalizeWithLimit(businessName, 150, "La razón social");
+            String updatedLegalName = normalizeWithLimit(legalName, 150, "El nombre legal");
+            String updatedRuc = validateNullableRucForUpdate(ruc);
+            String updatedAddress = normalizeWithLimit(address, 255, "La dirección");
+            String updatedDeliveryAddress = normalizeWithLimit(defaultDeliveryAddress, 255, "La dirección de entrega");
+            String updatedDeliveryContact = normalizeWithLimit(defaultDeliveryContact, 150, "El contacto de entrega");
+            String updatedDeliveryPhone = normalizeWithLimit(defaultDeliveryPhone, 20, "El teléfono de entrega");
+
+            this.fullName = updatedFullName;
+            this.phoneNumber = updatedPhone;
+            this.businessName = updatedBusinessName;
+            this.legalName = updatedLegalName;
+            this.ruc = updatedRuc;
+            this.address = updatedAddress;
+            this.defaultDeliveryAddress = updatedDeliveryAddress;
+            this.defaultDeliveryContact = updatedDeliveryContact;
+            this.defaultDeliveryPhone = updatedDeliveryPhone;
+            return Result.success(null);
+        } catch (InvalidDomainArgumentException | IllegalArgumentException exception) {
+            return Result.fail(exception.getMessage());
+        }
     }
 
     public Optional<PhoneNumber> getPhoneNumber() {
@@ -104,6 +177,22 @@ public class Customer extends Entity<CustomerId> {
 
     public LocalDateTime getRegistrationDate() {
         return registrationDate;
+    }
+
+    public boolean isActive() { return active; }
+
+    public Long getVersion() { return version; }
+
+    public Result<Void> deactivate() {
+        if (!active) return Result.fail("El cliente ya está inactivo.");
+        active = false;
+        return Result.success(null);
+    }
+
+    public Result<Void> reactivate() {
+        if (active) return Result.fail("El cliente ya está activo.");
+        active = true;
+        return Result.success(null);
     }
     public Optional<String> getBusinessName() {
         return Optional.ofNullable(businessName);
@@ -139,6 +228,22 @@ public class Customer extends Entity<CustomerId> {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    private static String normalizeWithLimit(String value, int maxLength, String label) {
+        String normalized = normalizeNullable(value);
+        if (normalized != null && normalized.length() > maxLength) {
+            throw new IllegalArgumentException(label + " no puede superar " + maxLength + " caracteres.");
+        }
+        return normalized;
+    }
+
+    private static String validateNullableRucForUpdate(String value) {
+        String normalized = normalizeNullable(value);
+        if (normalized != null && !normalized.matches("\\d{11}")) {
+            throw new IllegalArgumentException("El RUC del cliente debe tener 11 dígitos.");
+        }
+        return normalized;
+    }
+
     private static String validateNullableRuc(String value) {
         String normalized = normalizeNullable(value);
         if (normalized == null) return null;
@@ -159,6 +264,7 @@ public class Customer extends Entity<CustomerId> {
         if (businessName != null) attributes.add(new StringAttribute("businessName", businessName));
         if (legalName != null) attributes.add(new StringAttribute("legalName", legalName));
         if (ruc != null) attributes.add(new StringAttribute("ruc", ruc));
+        attributes.add(new StringAttribute("active", Boolean.toString(active)));
         return attributes;
     }
 }

@@ -1,6 +1,7 @@
 package com.minerva.application.port.drivers;
 
 import com.minerva.domain.entities.order.OrderStatus;
+import com.minerva.domain.constants.UnitOfMeasure;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -18,6 +19,8 @@ public interface CustomerSelfServiceUseCase {
             String productName,
             String category,
             String saleType,
+            UnitOfMeasure unitOfMeasure,
+            String presentationLabel,
             BigDecimal price,
             String imageUrl,
             CatalogAvailability availability
@@ -37,7 +40,9 @@ public interface CustomerSelfServiceUseCase {
             String productId,
             BigDecimal quantity,
             BigDecimal unitPrice,
-            BigDecimal subtotal
+            BigDecimal subtotal,
+            UnitOfMeasure unitOfMeasure,
+            String presentationLabel
     ) {}
 
     record OrderView(

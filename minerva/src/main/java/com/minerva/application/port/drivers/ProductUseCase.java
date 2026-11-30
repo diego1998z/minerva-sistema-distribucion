@@ -3,6 +3,7 @@ import com.minerva.application.exceptions.UnauthorizedActionException;
 import com.minerva.domain.constants.ProductCategory;
 import com.minerva.domain.constants.GainStrategy;
 import com.minerva.domain.constants.SaleType;
+import com.minerva.domain.constants.UnitOfMeasure;
 import com.minerva.domain.entities.product.Product;
 import com.minerva.domain.entities.inventory.InventoryMovement;
 import com.minerva.domain.entities.inventory.InventoryMovementSource;
@@ -30,7 +31,9 @@ public interface ProductUseCase {
                                  BigDecimal purchaseUnitPrice,
                                  BigDecimal purchaseQuantity,
                                  LocalDateTime purchaseExpirationDate,
-                                 String imagePath
+                                 String imagePath,
+                                 UnitOfMeasure unitOfMeasure,
+                                 String presentationLabel
                                  ) throws UnauthorizedActionException;
 
     Result<Void> registerStockEntry(String productId, String supplierNameId, BigDecimal unitPrice, BigDecimal quantity, LocalDateTime expirationDate) throws UnauthorizedActionException;

@@ -4,6 +4,7 @@ import com.minerva.domain.constants.GainStrategy;
 import com.minerva.domain.constants.Modifier;
 import com.minerva.domain.constants.ProductCategory;
 import com.minerva.domain.constants.SaleType;
+import com.minerva.domain.constants.UnitOfMeasure;
 import com.minerva.domain.entities.Entity;
 import com.minerva.domain.entities.auditEvent.Attribute;
 import com.minerva.domain.entities.auditEvent.NumericAttribute;
@@ -44,6 +45,8 @@ public class Product extends Entity<ProductId> implements ProductSale {
     private final ProductCategory productCategory;
     private final LocalDateTime registrationDate;
     private final ProductImagePath imagePath;
+    private final UnitOfMeasure unitOfMeasure;
+    private final String presentationLabel;
 
     private final Map<Modifier, Money> modifiers = new HashMap<>();
     private final Map<Product, ProductQuantity> bulkProducts = new HashMap<>();
@@ -69,6 +72,16 @@ public class Product extends Entity<ProductId> implements ProductSale {
             BigDecimal reorderLevel, String barCode, SaleType saleType, BigDecimal initialStock,
             ProductCategory productCategory, BigDecimal purchasePrice, String imagePath
     ) throws DomainException {
+        this(sku, productName, gainStrategy, gainAmount, reorderLevel, barCode, saleType, initialStock,
+                productCategory, purchasePrice, imagePath, UnitOfMeasure.legacyDefault(saleType), null);
+    }
+
+    public Product(
+            String sku, String productName, GainStrategy gainStrategy, BigDecimal gainAmount,
+            BigDecimal reorderLevel, String barCode, SaleType saleType, BigDecimal initialStock,
+            ProductCategory productCategory, BigDecimal purchasePrice, String imagePath,
+            UnitOfMeasure unitOfMeasure, String presentationLabel
+    ) throws DomainException {
         super(ProductIdImpl.generate());
 
         if (productCategory == null) {
@@ -88,6 +101,13 @@ public class Product extends Entity<ProductId> implements ProductSale {
         this.registrationDate = LocalDateTime.now();
         this.barCode = createBarCode(barCode, saleType);
         this.imagePath = imagePath == null ? null : new ProductImagePath(imagePath);
+        if (unitOfMeasure == null) throw new NullValueException("Seleccione una unidad de medida.");
+        this.unitOfMeasure = unitOfMeasure;
+        this.presentationLabel = normalizePresentation(presentationLabel);
+        validateCommercialQuantity(this.productStock.getQuantity(), "El stock");
+        if (this.productStock.getReorderLevel().isPresent()) {
+            validateCommercialQuantity(this.productStock.getReorderLevel().get(), "El nivel de reposición");
+        }
     }
 
     public Product(
@@ -114,6 +134,18 @@ public class Product extends Entity<ProductId> implements ProductSale {
             ProductQuantity stock, ProductCategory productCategory, Money cost,
             LocalDateTime registrationDate, String imagePath
     ) {
+        this(productId, sku, productName, gainStrategy, gainAmount, reorderLevel, barCode, saleType,
+                stock, productCategory, cost, registrationDate, imagePath,
+                UnitOfMeasure.legacyDefault(saleType), null);
+    }
+
+    public Product(
+            ProductId productId, SKU sku, ProductName productName, GainStrategy gainStrategy,
+            BigDecimal gainAmount, BigDecimal reorderLevel, String barCode, SaleType saleType,
+            ProductQuantity stock, ProductCategory productCategory, Money cost,
+            LocalDateTime registrationDate, String imagePath, UnitOfMeasure unitOfMeasure,
+            String presentationLabel
+    ) {
         super(productId);
 
         try {
@@ -134,9 +166,24 @@ public class Product extends Entity<ProductId> implements ProductSale {
             this.cost = cost;
             this.registrationDate = registrationDate;
             this.imagePath = imagePath == null ? null : new ProductImagePath(imagePath);
+            if (unitOfMeasure == null) throw new NullValueException("La unidad de medida persistida está incompleta.");
+            this.unitOfMeasure = unitOfMeasure;
+            this.presentationLabel = normalizePresentation(presentationLabel);
+            validateCommercialQuantity(this.productStock.getQuantity(), "El stock");
+            if (this.productStock.getReorderLevel().isPresent()) {
+                validateCommercialQuantity(this.productStock.getReorderLevel().get(), "El nivel de reposición");
+            }
         } catch (DomainException e) {
             throw new EntityRestoreException("Error al restaurar el producto: " + e.getMessage(), e);
         }
+    }
+
+    private static String normalizePresentation(String value) throws DomainException {
+        if (value == null) return null;
+        String normalized = value.trim();
+        if (normalized.isEmpty()) return null;
+        if (normalized.length() > 100) throw new DomainException("La presentación no puede superar 100 caracteres.");
+        return normalized;
     }
 
     private BarCode createBarCode(String value, SaleType saleType) throws DomainException {
@@ -164,6 +211,8 @@ public class Product extends Entity<ProductId> implements ProductSale {
     public Result<Void> processDeliveryFromSupplier(StockEntryProduct stockEntryProduct) {
         if (stockEntryProduct == null) return Result.fail("La entrada de stock no puede ser nula.");
         if (!getId().equals(stockEntryProduct.getProductId())) return Result.fail("La entrada de stock no corresponde a este producto.");
+        Result<Void> quantityValidation = validateCommercialQuantityResult(stockEntryProduct.getQuantity());
+        if (quantityValidation.isFail()) return quantityValidation;
         return productStock.increase(stockEntryProduct.getQuantity());
     }
 
@@ -173,11 +222,37 @@ public class Product extends Entity<ProductId> implements ProductSale {
     }
 
     public Result<Void> decreaseStock(ProductQuantity quantity) {
+        Result<Void> quantityValidation = validateCommercialQuantityResult(quantity);
+        if (quantityValidation.isFail()) return quantityValidation;
         return productStock.decrease(quantity);
     }
 
     public Result<Void> increaseStock(ProductQuantity quantity) {
+        Result<Void> quantityValidation = validateCommercialQuantityResult(quantity);
+        if (quantityValidation.isFail()) return quantityValidation;
         return productStock.increase(quantity);
+    }
+
+    public boolean requiresWholeQuantity() {
+        return SaleType.UNIDAD.equals(getSaleType()) || !unitOfMeasure.allowsFractionalQuantity();
+    }
+
+    public Result<Void> validateCommercialQuantity(ProductQuantity quantity) {
+        return validateCommercialQuantityResult(quantity);
+    }
+
+    private Result<Void> validateCommercialQuantityResult(ProductQuantity quantity) {
+        if (quantity == null) return Result.fail("La cantidad no puede estar vacía.");
+        if (requiresWholeQuantity() && quantity.isDecimal()) {
+            return Result.fail("Esta presentación se maneja por unidades completas. Ingrese una cantidad entera.");
+        }
+        return Result.success(null);
+    }
+
+    private void validateCommercialQuantity(ProductQuantity quantity, String label) throws DomainException {
+        if (requiresWholeQuantity() && quantity.isDecimal()) {
+            throw new DomainException(label + " no puede ser decimal para una presentación contable.");
+        }
     }
 
     public Result<Void> addBulkAssociation(Product bulkProduct, ProductQuantity quantity) {
@@ -235,6 +310,14 @@ public class Product extends Entity<ProductId> implements ProductSale {
         return Optional.ofNullable(imagePath);
     }
 
+    public UnitOfMeasure getUnitOfMeasure() {
+        return unitOfMeasure;
+    }
+
+    public Optional<String> getPresentationLabel() {
+        return Optional.ofNullable(presentationLabel);
+    }
+
     @Override
     public Money getCost() {
         return cost;
@@ -270,6 +353,8 @@ public class Product extends Entity<ProductId> implements ProductSale {
         attributes.add(new StringAttribute(productCategory));
         attributes.add(new StringAttribute("registrationDate", registrationDate));
         getImagePath().ifPresent(value -> attributes.add(new StringAttribute(value)));
+        attributes.add(new StringAttribute("unitOfMeasure", unitOfMeasure.name()));
+        if (presentationLabel != null) attributes.add(new StringAttribute("presentationLabel", presentationLabel));
         return Set.copyOf(attributes);
     }
 }

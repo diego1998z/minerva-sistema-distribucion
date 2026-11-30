@@ -39,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.minerva.application.port.drivers.ProductUseCase;
 import com.minerva.domain.constants.GainStrategy;
 import com.minerva.domain.constants.SaleType;
+import com.minerva.domain.constants.UnitOfMeasure;
 import com.minerva.domain.entities.product.Product;
 import com.minerva.domain.services.Result;
 import com.minerva.infrastructure.rest.exception.BadRequestException;
@@ -80,7 +81,9 @@ public class ProductController {
                 request.purchaseUnitPrice(),
                 request.purchaseQuantity(),
                 request.purchaseExpirationDate(),
-                request.imagePath()
+                request.imagePath(),
+                request.unitOfMeasure(),
+                request.presentationLabel()
         );
 
         if (result.isFail()) throw new BadRequestException(result.getMessage());
@@ -257,7 +260,9 @@ public class ProductController {
                 product.getCategory().name(),
                 product.getStock().getValue(),
                 product.getReorderLevel().map(value -> value.getValue()).orElse(null),
-                imageUrl(product)
+                imageUrl(product),
+                product.getUnitOfMeasure(),
+                product.getPresentationLabel().orElse(null)
         );
     }
 
@@ -360,7 +365,9 @@ public class ProductController {
             @NotNull @DecimalMin(value = "0.0", inclusive = false) BigDecimal purchaseUnitPrice,
             @NotNull @DecimalMin(value = "0.0", inclusive = false) BigDecimal purchaseQuantity,
             @NotNull LocalDateTime purchaseExpirationDate,
-            String imagePath
+            String imagePath,
+            UnitOfMeasure unitOfMeasure,
+            String presentationLabel
     ) {}
 
     public record RegisterStockEntryRequest(
@@ -391,7 +398,9 @@ public class ProductController {
             String category,
             BigDecimal stock,
             BigDecimal reorderLevel,
-            String imageUrl
+            String imageUrl,
+            UnitOfMeasure unitOfMeasure,
+            String presentationLabel
     ) {}
 
     public record InventoryMovementResponse(

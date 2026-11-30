@@ -265,7 +265,9 @@ public class SaleRepositoryAdapter implements SaleRepository {
                     sale,
                     product,
                     detail.productQuantity().getValue(),
-                    detail.unitPrice().getValue()
+                    detail.unitPrice().getValue(),
+                    detail.unitOfMeasure(),
+                    detail.presentationLabel()
             ));
         }
     }
@@ -328,7 +330,9 @@ public class SaleRepositoryAdapter implements SaleRepository {
                     new SaleDetailIdImpl(entity.getSaleDetailId()),
                     new ProductIdImpl(entity.getProduct().getProductId()),
                     new ProductQuantity(entity.getQuantity()),
-                    new Money(entity.getUnitPrice())
+                    new Money(entity.getUnitPrice()),
+                    entity.getUnitOfMeasure(),
+                    entity.getPresentationLabel()
             );
         } catch (DomainException e) {
             throw new EntityRestoreException("Error al restaurar un detalle de venta.", e);

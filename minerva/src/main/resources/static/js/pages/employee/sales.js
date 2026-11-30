@@ -4,6 +4,7 @@ import {money, dateTime} from "../../core/format.js";
 import {employeeShell} from "../../ui/shells.js";
 import {badge, button, card, errorState, field, heading, loadingState, table} from "../../ui/components.js";
 import {toast, fieldErrors} from "../../ui/feedback.js";
+import {partyDisplayName, presentationLabel, quantityLabel} from "../../core/unit-format.mjs";
 
 const paymentMethods = ["EFECTIVO", "DIGITAL"];
 const returnReasons = ["DAÑADO", "VENCIDO", "EQUIVOCACION", "OTROS"];
@@ -26,7 +27,6 @@ export function renderSales({session, query}) {
         request("/api/v1/sales/returns", {token: session.accessToken}),
         request("/api/v1/sales/summary", {token: session.accessToken})
       ]);
-      const customersById = new Map(customers.map(customer => [customer.customerId, customer]));
       const productsById = new Map(products.map(product => [product.productId, product]));
       const selectedSale = selectedSaleId
         ? await request(`/api/v1/sales/${encodeURIComponent(selectedSaleId)}`, {token: session.accessToken})
@@ -37,7 +37,7 @@ export function renderSales({session, query}) {
           card([el("h2", {className: "mb-4 text-xl font-bold text-primary", text: "Registrar venta"}), saleForm(customers, products)]),
           card([el("h2", {className: "mb-4 text-xl font-bold text-primary", text: "Resumen"}), summaryMetrics(summary)])
         ]),
-        card([el("h2", {className: "mb-4 text-xl font-bold text-primary", text: "Ventas"}), salesTable(sales, customersById)]),
+        card([el("h2", {className: "mb-4 text-xl font-bold text-primary", text: "Ventas"}), salesTable(sales)]),
         selectedSale ? saleDetail(selectedSale, productsById) : null,
         card([el("h2", {className: "mb-4 text-xl font-bold text-primary", text: "Devoluciones registradas"}), returnsTable(returns)])
       );
@@ -48,7 +48,7 @@ export function renderSales({session, query}) {
 
   function saleForm(customers, products) {
     const form = el("form", {className: "grid gap-4", attrs: {novalidate: true}});
-    const customer = select("customerId", "Cliente", customers.map(item => [item.customerId, item.fullName]));
+    const customer = select("customerId", "Cliente", customers.map(item => [item.customerId, partyDisplayName(item)]));
     const lines = el("div", {className: "grid gap-3"});
     const addLine = button("Agregar producto", {tone: "ghost", onClick: () => lines.append(line(products))});
     const initialPayment = field({name: "initialPayment", label: "Pago inicial opcional", type: "number", required: false});
@@ -88,10 +88,18 @@ export function renderSales({session, query}) {
   }
 
   function line(products) {
-    const product = select("productId", "Producto", products.map(item => [item.productId, `${item.sku} · ${item.productName}`]));
+    const product = select("productId", "Producto", products.map(item => [item.productId, `${item.sku} · ${item.productName} · ${presentationLabel(item)}`]));
     const quantity = field({name: "quantity", label: "Cantidad", type: "number"});
-    quantity.querySelector("input").setAttribute("step", "0.01");
-    quantity.querySelector("input").setAttribute("min", "0.01");
+    const productSelect = product.querySelector("select");
+    const quantityInput = quantity.querySelector("input");
+    const syncQuantity = () => {
+      const selected = products.find(item => item.productId === productSelect.value);
+      const step = selected?.saleType === "UNIDAD" ? "1" : "0.001";
+      quantityInput.setAttribute("step", step);
+      quantityInput.setAttribute("min", step);
+    };
+    productSelect.addEventListener("change", syncQuantity);
+    syncQuantity();
     const unitPrice = field({name: "unitPrice", label: "Precio pactado opcional", type: "number", required: false});
     unitPrice.querySelector("input").setAttribute("step", "0.01");
     unitPrice.querySelector("input").setAttribute("min", "0.01");
@@ -99,10 +107,10 @@ export function renderSales({session, query}) {
     return el("div", {className: "grid gap-3 rounded-xl border border-surface-container p-4 md:grid-cols-[1fr_130px_160px_auto] md:items-end", attrs: {"data-sale-line": "true"}}, [product, quantity, unitPrice, remove]);
   }
 
-  function salesTable(sales, customersById) {
+  function salesTable(sales) {
     return table([
       {label: "Venta", render: sale => el("a", {className: "font-mono font-bold text-secondary hover:underline", text: sale.saleId, attrs: {href: `#/employee/sales?saleId=${encodeURIComponent(sale.saleId)}`}})},
-      {label: "Cliente", render: sale => el("span", {text: customersById.get(sale.customerId)?.fullName ?? sale.customerId})},
+      {label: "Cliente", render: sale => el("span", {text: sale.customerName || "Cliente no disponible"})},
       {label: "Fecha", render: sale => el("span", {text: dateTime(sale.registrationDate)})},
       {label: "Total", render: sale => el("b", {text: money(sale.total)})},
       {label: "Pagado", render: sale => el("span", {text: money(sale.totalPaid)})},
@@ -115,7 +123,7 @@ export function renderSales({session, query}) {
 
   function saleDetail(sale, productsById) {
     return card([
-      heading(`Venta ${sale.saleId}`, `Cliente ${sale.customerId}`),
+      heading(`Venta ${sale.saleId}`, sale.customerName || "Cliente no disponible"),
       el("div", {className: "mb-5 grid gap-4 md:grid-cols-5"}, [
         metric("Total", money(sale.total)), metric("Pagado", money(sale.totalPaid)),
         metric("Acreditado", money(sale.totalCredited)), metric("Saldo", money(sale.amountDue)),
@@ -139,7 +147,7 @@ export function renderSales({session, query}) {
   function detailsTable(details, productsById) {
     return table([
       {label: "Producto", render: item => productCell(productsById.get(item.productId), item.productId)},
-      {label: "Cantidad", key: "quantity"},
+      {label: "Cantidad", render: item => el("span", {text: quantityLabel(item.quantity, item)})},
       {label: "Unitario", render: item => el("span", {text: money(item.unitPrice)})},
       {label: "Subtotal", render: item => el("b", {text: money(Number(item.quantity) * Number(item.unitPrice))})},
       {label: "Devolver", render: item => returnForm(item.saleDetailId)}

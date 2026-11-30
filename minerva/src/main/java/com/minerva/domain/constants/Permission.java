@@ -5,6 +5,8 @@ public enum Permission {
     // Customer - Write
     CUSTOMER_REGISTER,
     CUSTOMER_UPDATE_PHONE_NUMBER,
+    CUSTOMER_UPDATE,
+    CUSTOMER_CHANGE_STATUS,
 
     // Customer - Read
     CUSTOMER_FIND_BY_ID,
@@ -70,6 +72,8 @@ public enum Permission {
     SUPPLIER_REGISTER,
     SUPPLIER_UPDATE_PHONE_NUMBER,
     SUPPLIER_UPDATE_RUC,
+    SUPPLIER_UPDATE,
+    SUPPLIER_CHANGE_STATUS,
 
     // Supplier - Read
     SUPPLIER_FIND_ALL,

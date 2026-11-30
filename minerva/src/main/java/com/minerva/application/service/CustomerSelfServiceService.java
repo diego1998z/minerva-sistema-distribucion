@@ -103,7 +103,7 @@ public class CustomerSelfServiceService extends Service implements CustomerSelfS
         }
         try {
             User currentUser = currentCliente();
-            Customer customer = currentCustomer(currentUser);
+            Customer customer = activeCurrentCustomer(currentUser);
             LinkedHashSet<ProductId> productIds = parseUniqueProductIds(command.items());
             List<Product> products = productRepository.findAllByIdsOrdered(productIds);
             if (products.size() != productIds.size()) {
@@ -123,7 +123,8 @@ public class CustomerSelfServiceService extends Service implements CustomerSelfS
                 ProductQuantity requestedQuantity = new ProductQuantity(item.quantity());
                 validateAvailability(product, requestedQuantity);
                 Money authoritativePrice = product.getPrice();
-                orderItems.add(new Order.OrderItemCreateDTO(productId, requestedQuantity, authoritativePrice));
+                orderItems.add(new Order.OrderItemCreateDTO(productId, requestedQuantity, authoritativePrice,
+                        product.getUnitOfMeasure(), product.getPresentationLabel().orElse(null)));
             }
 
             Order order = new Order(
@@ -232,9 +233,8 @@ public class CustomerSelfServiceService extends Service implements CustomerSelfS
         if (requestedQuantity.isZeroOrLess()) {
             throw new IllegalArgumentException("La cantidad debe ser mayor a cero.");
         }
-        if (product.getSaleType() == SaleType.UNIDAD && requestedQuantity.isDecimal()) {
-            throw new IllegalArgumentException("Este producto se vende por unidad. Ingresá una cantidad entera.");
-        }
+        Result<Void> quantityValidation = product.validateCommercialQuantity(requestedQuantity);
+        if (quantityValidation.isFail()) throw new IllegalArgumentException(quantityValidation.getMessage());
         if (product.getStock().isZero()) {
             throw new ConflictException("El producto no está disponible.");
         }
@@ -287,6 +287,12 @@ public class CustomerSelfServiceService extends Service implements CustomerSelfS
                 .orElseThrow(() -> new UnauthorizedActionException("La cuenta de cliente no tiene un cliente válido asociado."));
     }
 
+    private Customer activeCurrentCustomer(User user) {
+        return customerRepository.findActiveByIdForUpdate(user.getCustomerId())
+                .orElseThrow(() -> new ConflictException(
+                        "El cliente está inactivo y no puede registrar pedidos nuevos."));
+    }
+
     private CustomerId currentCustomerId() {
         try {
             return currentCliente().getCustomerId();
@@ -334,6 +340,8 @@ public class CustomerSelfServiceService extends Service implements CustomerSelfS
                 product.getProductName().getValue(),
                 product.getCategory().name(),
                 product.getSaleType().name(),
+                product.getUnitOfMeasure(),
+                product.getPresentationLabel().orElse(null),
                 product.getPrice().getValue(),
                 product.getImagePath().map(path -> "/assets/" + path.getValue()).orElse(null),
                 product.getStock().isGreaterThanZero() ? CatalogAvailability.DISPONIBLE : CatalogAvailability.AGOTADO
@@ -347,7 +355,9 @@ public class CustomerSelfServiceService extends Service implements CustomerSelfS
                         detail.productId().getIdValueAsString(),
                         detail.quantity().getValue(),
                         detail.unitPrice().getValue(),
-                        detail.unitPrice().multiply(detail.quantity().getValue()).getValue()
+                        detail.unitPrice().multiply(detail.quantity().getValue()).getValue(),
+                        detail.unitOfMeasure(),
+                        detail.presentationLabel()
                 ))
                 .toList();
         return new OrderView(

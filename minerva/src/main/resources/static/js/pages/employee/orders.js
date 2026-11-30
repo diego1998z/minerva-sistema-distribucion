@@ -23,7 +23,10 @@ export function renderEmployeeOrders({session, query}) {
         heading("Pedidos", "Filtrá por estado y abrí el detalle para operar transiciones válidas.", filters(status)),
         card(table([
           {label: "Pedido", render: order => el("a", {className: "font-mono font-bold text-secondary hover:underline", text: order.orderId, attrs: {href: `#/employee/orders/${encodeURIComponent(order.orderId)}`}})},
-          {label: "Cliente", render: order => el("span", {className: "font-mono", text: order.customerId})},
+          {label: "Cliente", render: order => el("div", {}, [
+            el("b", {text: order.customerName || "Cliente no disponible"}),
+            !order.customerName ? el("p", {className: "font-mono text-xs text-on-surface-variant", text: order.customerId}) : null
+          ])},
           {label: "Fecha", render: order => el("span", {text: dateTime(order.registrationDate)})},
           {label: "Estado", render: order => badge(statusLabel(order.status), tone(order.status))},
           {label: "Total", render: order => el("b", {text: money(order.total)})}

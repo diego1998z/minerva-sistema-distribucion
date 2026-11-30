@@ -23,7 +23,8 @@ public class SupplierRepositoryAdapter implements SupplierRepository{
 
     @Override
     public void save(com.minerva.domain.entities.supplier.Supplier supplier) {
-        jpaSupplierRepository.save(toEntity(supplier));
+        // Flush so the optimistic-lock version is available in the response of PATCH/status changes.
+        jpaSupplierRepository.saveAndFlush(toEntity(supplier));
     }
 
     @Override
@@ -55,9 +56,24 @@ public class SupplierRepositoryAdapter implements SupplierRepository{
     }
 
     @Override
+    public List<com.minerva.domain.entities.supplier.Supplier> findAllActive() {
+        return jpaSupplierRepository.findAllByActiveTrueOrderBySupplierNameAsc().stream().map(this::toDomain).toList();
+    }
+
+    @Override
     public Optional<com.minerva.domain.entities.supplier.Supplier> findById(SupplierId id) {
         return jpaSupplierRepository.findById(id.getIdValue())
                 .map(this::toDomain);
+    }
+
+    @Override
+    public Optional<com.minerva.domain.entities.supplier.Supplier> findByIdForUpdate(SupplierId id) {
+        return jpaSupplierRepository.findByIdForUpdate(id.getIdValue()).map(this::toDomain);
+    }
+
+    @Override
+    public Optional<com.minerva.domain.entities.supplier.Supplier> findActiveByIdForUpdate(SupplierId id) {
+        return jpaSupplierRepository.findActiveByIdForUpdate(id.getIdValue()).map(this::toDomain);
     }
 
     @Override
@@ -84,7 +100,9 @@ public class SupplierRepositoryAdapter implements SupplierRepository{
                 supplier.getSupplierName().getValue(),
                 supplier.getRuc().map(RUC::getValue).orElse(null),
                 supplier.getPhoneNumber().map(PhoneNumber::getValue).orElse(null),
-                supplier.getRegistrationDate()
+                supplier.getRegistrationDate(),
+                supplier.isActive(),
+                supplier.getVersion()
         );
     }
 
@@ -94,7 +112,9 @@ public class SupplierRepositoryAdapter implements SupplierRepository{
                 entity.getSupplierName(),
                 entity.getRuc(),
                 entity.getPhoneNumber(),
-                entity.getRegistrationDate()
+                entity.getRegistrationDate(),
+                entity.isActive(),
+                entity.getVersion()
         );
     }
 }

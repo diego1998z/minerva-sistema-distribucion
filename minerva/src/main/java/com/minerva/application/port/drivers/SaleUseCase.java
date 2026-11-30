@@ -16,6 +16,7 @@ public interface SaleUseCase {
     record SaleItemCommand(String productId, BigDecimal quantity, BigDecimal unitPrice) {}
     record PaymentCommand(BigDecimal amount, PaymentMethod paymentMethod) {}
     record CreditLineCommand(String saleDetailId, BigDecimal quantity, ProductReturnReason reason) {}
+    record SaleView(Sale sale, String customerName) {}
 
     Result<Void> registerSale(String customerId, List<PaymentCommand> payments,
                               List<SaleItemCommand> items) throws UnauthorizedActionException;
@@ -24,6 +25,9 @@ public interface SaleUseCase {
     Optional<Sale> findSaleById(String saleId) throws UnauthorizedActionException;
     List<Sale> findSalesByCustomerId(String customerId) throws UnauthorizedActionException;
     List<Sale> findAllSales() throws UnauthorizedActionException;
+    Optional<SaleView> findSaleViewById(String saleId) throws UnauthorizedActionException;
+    List<SaleView> findSaleViewsByCustomerId(String customerId) throws UnauthorizedActionException;
+    List<SaleView> findAllSaleViews() throws UnauthorizedActionException;
     Result<Void> registerProductReturn(String saleDetailId, BigDecimal quantity,
                                        ProductReturnReason reason) throws UnauthorizedActionException;
     List<ProductReturn> findProductReturnsBySaleDetailId(String saleDetailId)

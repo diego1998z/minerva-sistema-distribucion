@@ -70,4 +70,18 @@ public final class ApiTestClient {
                 .accept(MediaType.APPLICATION_JSON)
                 .content(json.write(body)));
     }
+
+    public ResultActions patch(String path, String jwt, Object body) throws Exception {
+        return mockMvc.perform(MockMvcRequestBuilders.patch(path)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt)
+                .contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON)
+                .content(json.write(body)));
+    }
+
+    public ResultActions delete(String path, String jwt) throws Exception {
+        return mockMvc.perform(MockMvcRequestBuilders.delete(path)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt)
+                .accept(MediaType.APPLICATION_JSON));
+    }
 }

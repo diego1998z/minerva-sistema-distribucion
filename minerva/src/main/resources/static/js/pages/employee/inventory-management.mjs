@@ -38,6 +38,8 @@ export function buildRegisterProductPayload(input) {
     reorderLevel: optionalNonNegative(input.reorderLevel, "nivel de reposición"),
     barCode: optional(input.barCode),
     saleType,
+    unitOfMeasure: enumValue(input.unitOfMeasure, "unidad de medida"),
+    presentationLabel: optional(input.presentationLabel),
     productCategory: enumValue(input.productCategory, "categoría"),
     purchasedFromSupplierId: required(input.purchasedFromSupplierId, "proveedor"),
     purchaseUnitPrice: positive(input.purchaseUnitPrice, "precio de compra"),

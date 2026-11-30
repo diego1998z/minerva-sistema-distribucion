@@ -7,10 +7,12 @@ import {fieldErrors, toast} from "../../ui/feedback.js";
 import {installProductImageFallback, productImageAttributes} from "../../core/product-image.mjs";
 import {buildInventoryExportQuery, canExportInventory, createExportGuard, fallbackReportFilename} from "./inventory-export.mjs";
 import {buildInventoryLossPayload, buildRegisterProductPayload, buildStockEntryPayload, canManageInventory, createInventoryFilterState, createSubmissionGuard, inventoryManagementErrorMessage} from "./inventory-management.mjs";
+import {presentationLabel, quantityLabel} from "../../core/unit-format.mjs";
 
 const SOURCES = ["STOCK_ENTRY", "ORDER_CONFIRMATION", "ORDER_CANCELLATION", "INVENTORY_LOSS", "PRODUCT_RETURN", "DIRECT_SALE"];
 const CATEGORIES = ["BEBIDAS", "ABARROTES_SECOS", "CAFE_INFUSIONES", "LACTEOS", "CARNES", "SNACKS_GOLOSINAS", "CUIDADO_PERSONAL", "LIMPIEZA_HOGAR", "BEBES", "MASCOTAS", "OTROS"];
 const LOSS_REASONS = ["DAÑADO", "VENCIMIENTO", "PERDIDO", "ROBO", "OTROS"];
+const UNITS = ["UNIDAD", "KG", "G", "L", "ML", "BOTELLA", "CAJA", "PAQUETE", "SACO"];
 
 export function renderInventory({session, query}) {
   const filters = createInventoryFilterState({productId: query.get("productId") ?? ""});
@@ -46,8 +48,8 @@ export function renderInventory({session, query}) {
       card([el("h2", {className: "mb-4 text-xl font-bold text-primary", text: "Productos"}), productTable(products, suppliers)]),
       card([el("h2", {className: "mb-4 text-xl font-bold text-primary", text: "Productos con bajo stock"}), lowStock.length ? table([
         {label: "SKU", key: "sku"}, {label: "Producto", key: "productName"},
-        {label: "Stock", render: product => badge(String(product.stock ?? "—"), "warning")},
-        {label: "Reposición", render: product => el("span", {text: product.reorderLevel ?? "—"})}
+        {label: "Stock", render: product => badge(quantityLabel(product.stock, product), "warning")},
+        {label: "Reposición", render: product => el("span", {text: quantityLabel(product.reorderLevel, product)})}
       ], lowStock) : emptyState("No hay productos por debajo del punto de reposición.")])
     );
   }
@@ -55,8 +57,9 @@ export function renderInventory({session, query}) {
   function productTable(products, suppliers) {
     return table([
       {label: "Imagen", render: productImage}, {label: "SKU", key: "sku"}, {label: "Producto", key: "productName"},
-      {label: "Categoría", key: "category"}, {label: "Venta", key: "saleType"}, {label: "Stock", render: p => el("b", {text: p.stock ?? "—"})},
-      {label: "Reposición", render: p => el("span", {text: p.reorderLevel ?? "—"})},
+      {label: "Categoría", key: "category"}, {label: "Presentación", render: p => el("span", {text: presentationLabel(p)})},
+      {label: "Stock", render: p => el("b", {text: quantityLabel(p.stock, p)})},
+      {label: "Reposición", render: p => el("span", {text: quantityLabel(p.reorderLevel, p)})},
       {label: "Acciones", render: product => el("div", {className: "flex flex-wrap gap-2"}, [
         canManageInventory(session, "entry") ? smallButton("Registrar entrada", () => stockEntryDialog(product, suppliers)) : null,
         canManageInventory(session, "loss") ? smallButton("Registrar pérdida", () => lossDialog(product)) : null,
@@ -94,8 +97,9 @@ export function renderInventory({session, query}) {
       el("div", {className: "my-5 flex flex-wrap gap-3"}, actions),
       table([
         {label: "Fecha", render: m => el("span", {text: dateTime(m.registrationDate)})}, {label: "Producto", render: m => productCell(byId.get(m.productId), m.productId)},
-        {label: "Cantidad", render: m => badge(String(m.quantity ?? "—"), Number(m.quantity) < 0 ? "error" : "success")}, {label: "Antes", render: m => el("span", {text: m.stockBefore ?? "—"})},
-        {label: "Después", render: m => el("b", {text: m.stockAfter ?? "—"})}, {label: "Tipo", render: m => badge(String(m.type ?? "—"), m.type === "SALIDA" ? "error" : "info")},
+        {label: "Cantidad", render: m => badge(quantityLabel(m.quantity, byId.get(m.productId)), Number(m.quantity) < 0 ? "error" : "success")},
+        {label: "Antes", render: m => el("span", {text: quantityLabel(m.stockBefore, byId.get(m.productId))})},
+        {label: "Después", render: m => el("b", {text: quantityLabel(m.stockAfter, byId.get(m.productId))})}, {label: "Tipo", render: m => badge(String(m.type ?? "—"), m.type === "SALIDA" ? "error" : "info")},
         {label: "Origen", render: m => el("span", {text: `${m.source ?? "MOVIMIENTO"}${m.sourceId ? ` · ${m.sourceId}` : ""}`})}
       ], movements, {empty: "No hay movimientos para mostrar."})
     ]);
@@ -104,6 +108,7 @@ export function renderInventory({session, query}) {
   function productDialog(suppliers) {
     formDialog("Registrar producto", "Registrar producto", [
       inputField("SKU", "sku"), inputField("Producto", "productName"), selectField("Tipo de venta", "saleType", [["UNIDAD", "Unidad"], ["GRANEL", "Granel"]]),
+      selectField("Unidad de medida", "unitOfMeasure", UNITS.map(value => [value, value])), inputField("Presentación", "presentationLabel", "text", "", {required: false}),
       selectField("Categoría", "productCategory", CATEGORIES.map(v => [v, v])), selectField("Estrategia de ganancia", "gainStrategy", [["PORCENTAJE", "Porcentaje"], ["RECARGO_FIJO", "Recargo fijo"]]),
       inputField("Ganancia", "gainAmount", "number", "", {min: "0.01", step: "0.01"}), inputField("Nivel de reposición", "reorderLevel", "number", "", {min: "0", step: "0.001", required: false}),
       inputField("Código de barras", "barCode", "text", "", {required: false}), selectField("Proveedor", "purchasedFromSupplierId", suppliers.map(s => [s.supplierId, s.supplierName])),

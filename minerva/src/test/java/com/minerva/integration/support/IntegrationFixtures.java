@@ -19,6 +19,7 @@ public final class IntegrationFixtures {
     public static final UUID SECOND_CUSTOMER_ID = UUID.fromString("10000000-0000-0000-0000-000000000002");
     public static final UUID PRODUCT_ID = UUID.fromString("20000000-0000-0000-0000-000000000001");
     public static final UUID SECOND_PRODUCT_ID = UUID.fromString("20000000-0000-0000-0000-000000000002");
+    public static final UUID SUPPLIER_ID = UUID.fromString("25000000-0000-0000-0000-000000000001");
     public static final UUID ORDER_ID = UUID.fromString("30000000-0000-0000-0000-000000000001");
     public static final UUID ORDER_DETAIL_ID = UUID.fromString("31000000-0000-0000-0000-000000000001");
     public static final UUID SECOND_ORDER_ID = UUID.fromString("30000000-0000-0000-0000-000000000002");
@@ -126,6 +127,14 @@ public final class IntegrationFixtures {
         return product(PRODUCT_ID, "MINV-0001-TEST", "Producto Integración", "7790000000001", stock);
     }
 
+    public SupplierFixture supplier() {
+        jdbcTemplate.update("""
+                INSERT INTO supplier (supplier_id, supplier_name, ruc, phone_number, registration_date)
+                VALUES (?, ?, ?, ?, ?)
+                """, SUPPLIER_ID, "Proveedor Integración", "20600000011", "944444444", FIXED_TIME);
+        return new SupplierFixture(SUPPLIER_ID, "Proveedor Integración");
+    }
+
     public ProductFixture secondProduct(BigDecimal stock) {
         return product(SECOND_PRODUCT_ID, "MINV-0002-TEST", "Alfa Integración", "7790000000002", stock);
     }
@@ -134,9 +143,10 @@ public final class IntegrationFixtures {
         jdbcTemplate.update("""
                 INSERT INTO product (
                     product_id, version, sku, product_name, gain_strategy, gain_amount,
-                    stock, cost, reorder_level, bar_code, sale_type, category, registration_date
+                    stock, cost, reorder_level, bar_code, sale_type, category, registration_date,
+                    unit_of_measure
                 ) VALUES (?, 0, ?, ?, CAST(? AS gain_strategy), ?, ?, ?, ?, ?,
-                          CAST(? AS sale_type), CAST(? AS product_category), ?)
+                          CAST(? AS sale_type), CAST(? AS product_category), ?, CAST(? AS unit_of_measure))
                 """,
                 id,
                 sku,
@@ -149,7 +159,8 @@ public final class IntegrationFixtures {
                 barCode,
                 "UNIDAD",
                 "OTROS",
-                FIXED_TIME
+                FIXED_TIME,
+                "UNIDAD"
         );
         return new ProductFixture(id, stock);
     }
@@ -179,10 +190,10 @@ public final class IntegrationFixtures {
                 "Av. Entregas 200", "Contacto Test", "922222222"
         );
         jdbcTemplate.update("""
-                INSERT INTO order_detail (order_detail_id, id_order, id_product, quantity, unit_price)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO order_detail (order_detail_id, id_order, id_product, quantity, unit_price, unit_of_measure)
+                VALUES (?, ?, ?, ?, ?, CAST(? AS unit_of_measure))
                 """,
-                orderDetailId, orderId, product.id(), new BigDecimal("2.000"), new BigDecimal("12.00")
+                orderDetailId, orderId, product.id(), new BigDecimal("2.000"), new BigDecimal("12.00"), "UNIDAD"
         );
         return new OrderFixture(orderId, orderDetailId);
     }
@@ -193,10 +204,10 @@ public final class IntegrationFixtures {
                 VALUES (?, ?, NULL, ?)
                 """, SALE_ID, customer.id(), FIXED_TIME);
         jdbcTemplate.update("""
-                INSERT INTO sale_detail (sale_detail_id, id_sale, id_product, quantity, unit_price)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO sale_detail (sale_detail_id, id_sale, id_product, quantity, unit_price, unit_of_measure)
+                VALUES (?, ?, ?, ?, ?, CAST(? AS unit_of_measure))
                 """,
-                SALE_DETAIL_ID, SALE_ID, product.id(), new BigDecimal("1.000"), new BigDecimal("12.00")
+                SALE_DETAIL_ID, SALE_ID, product.id(), new BigDecimal("1.000"), new BigDecimal("12.00"), "UNIDAD"
         );
         return new SaleFixture(SALE_ID, SALE_DETAIL_ID);
     }
@@ -241,6 +252,8 @@ public final class IntegrationFixtures {
     public record CustomerFixture(UUID id, String fullName) {}
 
     public record ProductFixture(UUID id, BigDecimal stock) {}
+
+    public record SupplierFixture(UUID id, String supplierName) {}
 
     public record OrderFixture(UUID id, UUID detailId) {}
 

@@ -72,6 +72,11 @@ class OrderLifecycleIntegrationTest extends IntegrationTest {
         String warehouseJwt = api.login(warehouse);
 
         String cancellableOrder = checkout(customerJwt, product.id().toString(), "2.000");
+        api.get("/api/v1/orders", warehouseJwt)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].customerId").value(customer.customerId().toString()))
+                .andExpect(jsonPath("$[0].customerName").value("Cliente Integración"))
+                .andExpect(jsonPath("$[0].details[0].unitOfMeasure").value("UNIDAD"));
         api.post("/api/v1/orders/" + cancellableOrder + "/confirm", sellerJwt)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("CONFIRMADO"));
@@ -95,6 +100,11 @@ class OrderLifecycleIntegrationTest extends IntegrationTest {
         assertEquals(1, movementCount(cancellableOrder, "ORDER_CANCELLATION"));
 
         String deliveredOrder = checkout(customerJwt, product.id().toString(), "1.000");
+        jdbcTemplate.update("""
+                UPDATE product SET unit_of_measure = CAST('CAJA' AS unit_of_measure),
+                    presentation_label = 'Caja x12'
+                WHERE product_id = ?
+                """, product.id());
         api.post("/api/v1/orders/" + deliveredOrder + "/confirm", sellerJwt).andExpect(status().isOk());
         api.post("/api/v1/orders/" + deliveredOrder + "/prepare", warehouseJwt).andExpect(status().isOk());
         api.post("/api/v1/orders/" + deliveredOrder + "/dispatch", warehouseJwt).andExpect(status().isOk());
@@ -111,6 +121,11 @@ class OrderLifecycleIntegrationTest extends IntegrationTest {
                 JOIN sale s ON s.sale_id = d.id_sale
                 WHERE s.source_order_id = '%s'::uuid
                 """.formatted(deliveredOrder)));
+        assertEquals("UNIDAD", jdbcTemplate.queryForObject("""
+                SELECT d.unit_of_measure::text FROM sale_detail d
+                JOIN sale s ON s.sale_id = d.id_sale
+                WHERE s.source_order_id = ?::uuid
+                """, String.class, deliveredOrder));
         assertDecimal("9.000", decimalValue("SELECT stock FROM product WHERE product_id = ?", product.id()));
     }
 

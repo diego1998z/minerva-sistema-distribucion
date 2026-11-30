@@ -57,7 +57,8 @@ public class OrderRepositoryAdapter implements OrderRepository {
             if (!details.existsById(detail.orderDetailId().getIdValue())) {
                 details.save(new OrderDetailEntity(detail.orderDetailId().getIdValue(), entity,
                         entityManager.getReference(ProductEntity.class, detail.productId().getIdValue()),
-                        detail.quantity().getValue(), detail.unitPrice().getValue()));
+                        detail.quantity().getValue(), detail.unitPrice().getValue(),
+                        detail.unitOfMeasure(), detail.presentationLabel()));
             }
         }
         for (OrderTransition transition : order.getTransitions()) {
@@ -132,7 +133,8 @@ public class OrderRepositoryAdapter implements OrderRepository {
                         try {
                             return new Order.OrderItemRestoreDTO(new OrderDetailIdImpl(value.getOrderDetailId()),
                                     new ProductIdImpl(value.getProduct().getProductId()),
-                                    new ProductQuantity(value.getQuantity()), new Money(value.getUnitPrice()));
+                                    new ProductQuantity(value.getQuantity()), new Money(value.getUnitPrice()),
+                                    value.getUnitOfMeasure(), value.getPresentationLabel());
                         } catch (DomainException e) { throw new EntityRestoreException("Detalle de pedido inválido.", e); }
                     }).toList();
             List<OrderTransition> restoredTransitions = transitions

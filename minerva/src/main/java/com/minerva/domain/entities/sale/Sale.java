@@ -1,6 +1,7 @@
 package com.minerva.domain.entities.sale;
 
 import com.minerva.domain.entities.auditEvent.NumericAttribute;
+import com.minerva.domain.constants.UnitOfMeasure;
 import com.minerva.domain.entities.auditEvent.ArrayAttribute;
 import com.minerva.domain.entities.auditEvent.StringAttribute;
 import com.minerva.domain.entities.customer.CustomerId;
@@ -64,7 +65,9 @@ public class Sale extends Entity<SaleId> implements SaleProduct {
             SaleDetail saleDetail = new SaleDetail(
                     saleItemRestoreDTO.saleDetailId,
                     saleItemRestoreDTO.quantity,
-                    saleItemRestoreDTO.unitPrice
+                    saleItemRestoreDTO.unitPrice,
+                    saleItemRestoreDTO.unitOfMeasure,
+                    saleItemRestoreDTO.presentationLabel
             );
 
             this.saleDetails.put(saleItemRestoreDTO.productId, saleDetail);
@@ -144,9 +147,24 @@ public class Sale extends Entity<SaleId> implements SaleProduct {
         return Optional.of(saleDetail.getQuantity());
     }
 
-    public record SaleItemCreateDTO(ProductSale productSale, BigDecimal quantity, BigDecimal unitPrice) {}
-    public record SaleItemReadDTO(SaleId saleId, SaleDetailId saleDetailId, ProductId productId, ProductQuantity productQuantity, Money unitPrice) {}
-    public record SaleItemRestoreDTO(SaleDetailId saleDetailId, ProductId productId, ProductQuantity quantity, Money unitPrice) {}
+    public record SaleItemCreateDTO(ProductSale productSale, BigDecimal quantity, BigDecimal unitPrice,
+                                    UnitOfMeasure unitOfMeasure, String presentationLabel) {
+        public SaleItemCreateDTO(ProductSale productSale, BigDecimal quantity, BigDecimal unitPrice) {
+            this(productSale, quantity, unitPrice,
+                    productSale == null ? null : productSale.getUnitOfMeasure(),
+                    productSale == null ? null : productSale.getPresentationLabel().orElse(null));
+        }
+    }
+    public record SaleItemReadDTO(SaleId saleId, SaleDetailId saleDetailId, ProductId productId,
+                                  ProductQuantity productQuantity, Money unitPrice,
+                                  UnitOfMeasure unitOfMeasure, String presentationLabel) {}
+    public record SaleItemRestoreDTO(SaleDetailId saleDetailId, ProductId productId, ProductQuantity quantity,
+                                     Money unitPrice, UnitOfMeasure unitOfMeasure, String presentationLabel) {
+        public SaleItemRestoreDTO(SaleDetailId saleDetailId, ProductId productId,
+                                  ProductQuantity quantity, Money unitPrice) {
+            this(saleDetailId, productId, quantity, unitPrice, UnitOfMeasure.UNIDAD, null);
+        }
+    }
 
     public record PayCreateDTO(BigDecimal amount, PaymentMethod paymentMethod) {}
     public record PayReadDTO(PayId payId, SaleId saleId, Money amount, PaymentMethod paymentMethod, LocalDateTime registrationDate) {}
@@ -185,7 +203,9 @@ public class Sale extends Entity<SaleId> implements SaleProduct {
 
             SaleDetail newDetail = new SaleDetail(
                     new ProductQuantity(item.quantity()),
-                    unitPriceMoney
+                    unitPriceMoney,
+                    item.unitOfMeasure(),
+                    item.presentationLabel()
             );
 
             saleDetails.put(productSale.getId(), newDetail);
@@ -201,7 +221,9 @@ public class Sale extends Entity<SaleId> implements SaleProduct {
                         saleDetail.getId(),
                         productId,
                         saleDetail.getQuantity(),
-                        saleDetail.getUnitPrice())));
+                        saleDetail.getUnitPrice(),
+                        saleDetail.getUnitOfMeasure(),
+                        saleDetail.getPresentationLabel())));
 
         return saleItemReadDTOList;
     }

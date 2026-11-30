@@ -102,6 +102,7 @@ class DemoCatalogBootstrapIntegrationTest extends IntegrationTest {
     private void assertExactCatalogRows() {
         List<Map<String, Object>> rows = jdbcTemplate.queryForList("""
                 SELECT p.sku, p.bar_code, p.sale_type::text AS sale_type, p.category::text AS category,
+                       p.unit_of_measure::text AS unit_of_measure, p.presentation_label,
                        p.cost, p.gain_amount, p.stock, p.reorder_level, p.image_path,
                        se.expiration_date, s.supplier_name
                 FROM product p
@@ -125,6 +126,8 @@ class DemoCatalogBootstrapIntegrationTest extends IntegrationTest {
                     .orElseThrow(() -> new AssertionError("Falta producto demo " + expected.sku()));
             assertEquals(expected.barcode(), trimmed(row.get("bar_code")), expected.sku());
             assertEquals(expected.saleType(), row.get("sale_type"), expected.sku());
+            assertEquals(expected.unitOfMeasure(), row.get("unit_of_measure"), expected.sku());
+            assertEquals(expected.presentationLabel(), row.get("presentation_label"), expected.sku());
             assertEquals(expected.category(), row.get("category"), expected.sku());
             assertDecimal(expected.cost(), row.get("cost"), expected.sku() + " costo");
             assertDecimal(expected.gain(), row.get("gain_amount"), expected.sku() + " ganancia");
@@ -194,10 +197,11 @@ class DemoCatalogBootstrapIntegrationTest extends IntegrationTest {
         jdbcTemplate.update("""
                 INSERT INTO product (
                     product_id, version, sku, product_name, gain_strategy, gain_amount,
-                    stock, cost, reorder_level, bar_code, sale_type, category, registration_date, image_path
+                    stock, cost, reorder_level, bar_code, sale_type, category, registration_date, image_path,
+                    unit_of_measure
                 ) VALUES (?, 0, 'ARRO-0001-DEMO', 'Identidad en conflicto', CAST('PORCENTAJE' AS gain_strategy),
                           20, 1, 1, 1, '7791999999999', CAST('UNIDAD' AS sale_type),
-                          CAST('OTROS' AS product_category), ?, NULL)
+                          CAST('OTROS' AS product_category), ?, NULL, CAST('UNIDAD' AS unit_of_measure))
                 """, UUID.randomUUID(), LocalDateTime.now());
     }
 
@@ -222,27 +226,29 @@ class DemoCatalogBootstrapIntegrationTest extends IntegrationTest {
         return jdbcTemplate.queryForObject(sql, BigDecimal.class);
     }
 
-    private record ExpectedDemo(String sku, String asset, String saleType, String category, String supplier,
+    private record ExpectedDemo(String sku, String asset, String saleType, String unitOfMeasure,
+                                String presentationLabel, String category, String supplier,
                                 String barcode, String cost, String gain, String stock, String reorder,
                                 int expirationMonths) {}
 
     private static final List<ExpectedDemo> EXPECTED_CATALOG = List.of(
-            e("ARRO-0001-DEMO", "arroz-extra.webp", "UNIDAD", "ABARROTES_SECOS", "Andes Alimentos", "7750000000001", "4.20", "25", "40", "10", 18),
-            e("AZUC-0002-DEMO", "azucar-rubia.webp", "GRANEL", "ABARROTES_SECOS", "Andes Alimentos", null, "3.10", "30", "25.500", "5", 18),
-            e("ACEI-0003-DEMO", "aceite-vegetal.webp", "UNIDAD", "ABARROTES_SECOS", "Andes Alimentos", "7750000000003", "8.50", "20", "24", "6", 12),
-            e("AGUA-0004-DEMO", "agua-mineral.webp", "UNIDAD", "BEBIDAS", "Costa Bebidas", "7750000000004", "1.20", "40", "60", "12", 24),
-            e("CAFE-0005-DEMO", "cafe-molido.webp", "UNIDAD", "CAFE_INFUSIONES", "Costa Bebidas", "7750000000005", "12.00", "25", "18", "5", 12),
-            e("LECH-0006-DEMO", "leche-entera.webp", "UNIDAD", "LACTEOS", "Sierra Lacteos", "7750000000006", "3.40", "20", "30", "8", 6),
-            e("DETE-0007-DEMO", "detergente-floral.webp", "UNIDAD", "LIMPIEZA_HOGAR", "Hogar Limpio", "7750000000007", "6.80", "30", "20", "5", 0),
-            e("JABO-0008-DEMO", "jabon-neutro.webp", "UNIDAD", "CUIDADO_PERSONAL", "Cuidado Diario", "7750000000008", "2.10", "35", "36", "10", 0),
-            e("PANA-0009-DEMO", "panales-bebe.webp", "UNIDAD", "BEBES", "Cuidado Diario", "7750000000009", "24.00", "20", "12", "4", 0),
-            e("GALL-0010-DEMO", "galletas-vainilla.webp", "UNIDAD", "SNACKS_GOLOSINAS", "Costa Bebidas", "7750000000010", "1.80", "35", "48", "12", 10),
-            e("ALIM-0011-DEMO", "alimento-canino.webp", "GRANEL", "MASCOTAS", "Mundo Mascotas", null, "7.50", "25", "35.000", "8", 12));
+            e("ARRO-0001-DEMO", "arroz-extra.webp", "UNIDAD", "PAQUETE", "Bolsa de 1 kg", "ABARROTES_SECOS", "Andes Alimentos", "7750000000001", "4.20", "25", "40", "10", 18),
+            e("AZUC-0002-DEMO", "azucar-rubia.webp", "GRANEL", "KG", "A granel", "ABARROTES_SECOS", "Andes Alimentos", null, "3.10", "30", "25.500", "5", 18),
+            e("ACEI-0003-DEMO", "aceite-vegetal.webp", "UNIDAD", "BOTELLA", "Botella de 1 L", "ABARROTES_SECOS", "Andes Alimentos", "7750000000003", "8.50", "20", "24", "6", 12),
+            e("AGUA-0004-DEMO", "agua-mineral.webp", "UNIDAD", "BOTELLA", "Botella de 625 ml", "BEBIDAS", "Costa Bebidas", "7750000000004", "1.20", "40", "60", "12", 24),
+            e("CAFE-0005-DEMO", "cafe-molido.webp", "UNIDAD", "PAQUETE", "Paquete de 250 g", "CAFE_INFUSIONES", "Costa Bebidas", "7750000000005", "12.00", "25", "18", "5", 12),
+            e("LECH-0006-DEMO", "leche-entera.webp", "UNIDAD", "CAJA", "Caja de 1 L", "LACTEOS", "Sierra Lacteos", "7750000000006", "3.40", "20", "30", "8", 6),
+            e("DETE-0007-DEMO", "detergente-floral.webp", "UNIDAD", "BOTELLA", "Botella", "LIMPIEZA_HOGAR", "Hogar Limpio", "7750000000007", "6.80", "30", "20", "5", 0),
+            e("JABO-0008-DEMO", "jabon-neutro.webp", "UNIDAD", "UNIDAD", "Barra", "CUIDADO_PERSONAL", "Cuidado Diario", "7750000000008", "2.10", "35", "36", "10", 0),
+            e("PANA-0009-DEMO", "panales-bebe.webp", "UNIDAD", "PAQUETE", "Paquete", "BEBES", "Cuidado Diario", "7750000000009", "24.00", "20", "12", "4", 0),
+            e("GALL-0010-DEMO", "galletas-vainilla.webp", "UNIDAD", "PAQUETE", "Paquete", "SNACKS_GOLOSINAS", "Costa Bebidas", "7750000000010", "1.80", "35", "48", "12", 10),
+            e("ALIM-0011-DEMO", "alimento-canino.webp", "GRANEL", "KG", "A granel", "MASCOTAS", "Mundo Mascotas", null, "7.50", "25", "35.000", "8", 12));
 
-    private static ExpectedDemo e(String sku, String asset, String saleType, String category, String supplier,
+    private static ExpectedDemo e(String sku, String asset, String saleType, String unitOfMeasure,
+                                  String presentationLabel, String category, String supplier,
                                   String barcode, String cost, String gain, String stock, String reorder,
                                   int expirationMonths) {
-        return new ExpectedDemo(sku, asset, saleType, category, supplier, barcode, cost, gain, stock, reorder,
-                expirationMonths);
+        return new ExpectedDemo(sku, asset, saleType, unitOfMeasure, presentationLabel, category, supplier,
+                barcode, cost, gain, stock, reorder, expirationMonths);
     }
 }

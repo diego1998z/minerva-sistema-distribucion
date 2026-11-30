@@ -226,7 +226,9 @@ public class ProductRepositoryAdapter implements ProductRepository {
                     entity.getCategory(),
                     new Money(entity.getCost()),
                     entity.getRegistrationDate(),
-                    entity.getImagePath()
+                    entity.getImagePath(),
+                    entity.getUnitOfMeasure(),
+                    entity.getPresentationLabel()
             );
         } catch (DomainException e) {
             throw new EntityRestoreException("Error al restaurar el producto.", e);
@@ -248,7 +250,9 @@ public class ProductRepositoryAdapter implements ProductRepository {
                 product.getSaleType(),
                 product.getCategory(),
                 product.getRegistrationDate(),
-                product.getImagePath().map(value -> value.getValue()).orElse(null)
+                product.getImagePath().map(value -> value.getValue()).orElse(null),
+                product.getUnitOfMeasure(),
+                product.getPresentationLabel().orElse(null)
         );
     }
 

@@ -17,7 +17,10 @@ public interface SupplierRepository {
     boolean existsByRuc(RUC ruc);
     boolean existsByPhoneNumber(PhoneNumber phoneNumber);
     List<Supplier> findAll();
+    default List<Supplier> findAllActive() { return findAll().stream().filter(Supplier::isActive).toList(); }
     Optional<Supplier> findById(SupplierId id);
+    default Optional<Supplier> findByIdForUpdate(SupplierId id) { return findById(id); }
+    default Optional<Supplier> findActiveByIdForUpdate(SupplierId id) { return findById(id).filter(Supplier::isActive); }
     Optional<Supplier> findBySupplierName(SupplierName supplierName);
     Optional<Supplier> findByRuc(RUC ruc);
     Optional<Supplier> findByPhone(PhoneNumber phoneNumber);

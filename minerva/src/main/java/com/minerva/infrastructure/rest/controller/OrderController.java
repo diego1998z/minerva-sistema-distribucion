@@ -4,6 +4,7 @@ import com.minerva.application.port.drivers.OrderUseCase;
 import com.minerva.domain.entities.order.Order;
 import com.minerva.domain.entities.order.OrderStatus;
 import com.minerva.domain.entities.order.OrderTransition;
+import com.minerva.domain.constants.UnitOfMeasure;
 import com.minerva.infrastructure.rest.exception.BadRequestException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
@@ -44,12 +45,12 @@ public class OrderController {
                                 item.productId(), item.quantity(), item.unitPrice()))
                         .toList()
         ));
-        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(order));
+        return ResponseEntity.status(HttpStatus.CREATED).body(mapToResponse(orderService.enrich(order)));
     }
 
     @GetMapping("/{orderId}")
     public ResponseEntity<OrderResponse> findById(@PathVariable String orderId) {
-        return ResponseEntity.ok(mapToResponse(orderService.findById(orderId)));
+        return ResponseEntity.ok(mapToResponse(orderService.findViewById(orderId)));
     }
 
     @GetMapping
@@ -61,7 +62,7 @@ public class OrderController {
         OrderStatus parsedStatus = parseStatus(status);
         LocalDateTime fromDate = parseDateTime("from", from);
         LocalDateTime toDate = parseDateTime("to", to);
-        return ResponseEntity.ok(orderService.findAll(parsedStatus, blankToNull(customerId), fromDate, toDate)
+        return ResponseEntity.ok(orderService.findAllViews(parsedStatus, blankToNull(customerId), fromDate, toDate)
                 .stream().map(this::mapToResponse).toList());
     }
 
@@ -73,40 +74,44 @@ public class OrderController {
 
     @PostMapping("/{orderId}/confirm")
     public ResponseEntity<OrderResponse> confirm(@PathVariable String orderId) {
-        return ResponseEntity.ok(mapToResponse(orderService.confirm(orderId)));
+        return ResponseEntity.ok(mapToResponse(orderService.enrich(orderService.confirm(orderId))));
     }
 
     @PostMapping("/{orderId}/prepare")
     public ResponseEntity<OrderResponse> prepare(@PathVariable String orderId) {
-        return ResponseEntity.ok(mapToResponse(orderService.prepare(orderId)));
+        return ResponseEntity.ok(mapToResponse(orderService.enrich(orderService.prepare(orderId))));
     }
 
     @PostMapping("/{orderId}/dispatch")
     public ResponseEntity<OrderResponse> dispatch(@PathVariable String orderId) {
-        return ResponseEntity.ok(mapToResponse(orderService.dispatch(orderId)));
+        return ResponseEntity.ok(mapToResponse(orderService.enrich(orderService.dispatch(orderId))));
     }
 
     @PostMapping("/{orderId}/deliver")
     public ResponseEntity<OrderResponse> deliver(@PathVariable String orderId) {
-        return ResponseEntity.ok(mapToResponse(orderService.deliver(orderId)));
+        return ResponseEntity.ok(mapToResponse(orderService.enrich(orderService.deliver(orderId))));
     }
 
     @PostMapping("/{orderId}/cancel")
     public ResponseEntity<OrderResponse> cancel(@PathVariable String orderId) {
-        return ResponseEntity.ok(mapToResponse(orderService.cancel(orderId)));
+        return ResponseEntity.ok(mapToResponse(orderService.enrich(orderService.cancel(orderId))));
     }
 
-    private OrderResponse mapToResponse(Order order) {
+    private OrderResponse mapToResponse(OrderUseCase.OrderView view) {
+        Order order = view.order();
         List<OrderDetailResponse> details = order.getDetails().stream()
                 .map(detail -> new OrderDetailResponse(
                         detail.orderDetailId().getIdValueAsString(),
                         detail.productId().getIdValueAsString(),
                         detail.quantity().getValue(),
-                        detail.unitPrice().getValue()
+                        detail.unitPrice().getValue(),
+                        detail.unitOfMeasure(),
+                        detail.presentationLabel()
                 )).toList();
         return new OrderResponse(
                 order.getId().getIdValueAsString(),
                 order.getCustomerId().getIdValueAsString(),
+                view.customerName(),
                 order.getStatus(),
                 order.getRegistrationDate(),
                 order.getUpdatedDate(),
@@ -162,6 +167,7 @@ public class OrderController {
     public record OrderResponse(
             String orderId,
             String customerId,
+            String customerName,
             OrderStatus status,
             LocalDateTime registrationDate,
             LocalDateTime updatedDate,
@@ -173,7 +179,9 @@ public class OrderController {
             String orderDetailId,
             String productId,
             BigDecimal quantity,
-            BigDecimal unitPrice
+            BigDecimal unitPrice,
+            UnitOfMeasure unitOfMeasure,
+            String presentationLabel
     ) {}
 
     public record OrderTransitionResponse(

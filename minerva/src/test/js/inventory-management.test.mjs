@@ -32,12 +32,14 @@ test("keeps one normalized filter state for history and exports", () => {
 test("builds a product payload with normalized values and null image path", () => {
   assert.deepEqual(buildRegisterProductPayload({
     sku: " SKU-1 ", productName: " Arroz ", gainStrategy: " porcentaje ", gainAmount: "20",
-    reorderLevel: "0", barCode: " 7750001 ", saleType: " unidad ", productCategory: " otros ",
+    reorderLevel: "0", barCode: " 7750001 ", saleType: " unidad ", unitOfMeasure: " paquete ",
+    presentationLabel: " Bolsa de 1 kg ", productCategory: " otros ",
     purchasedFromSupplierId: " supplier-id ", purchaseUnitPrice: "4.20",
     purchaseQuantity: "10.000", purchaseExpirationDate: "2027-01-01T10:30"
   }), {
     sku: "SKU-1", productName: "Arroz", gainStrategy: "PORCENTAJE", gainAmount: "20",
-    reorderLevel: "0", barCode: "7750001", saleType: "UNIDAD", productCategory: "OTROS",
+    reorderLevel: "0", barCode: "7750001", saleType: "UNIDAD", unitOfMeasure: "PAQUETE",
+    presentationLabel: "Bolsa de 1 kg", productCategory: "OTROS",
     purchasedFromSupplierId: "supplier-id", purchaseUnitPrice: "4.20", purchaseQuantity: "10.000",
     purchaseExpirationDate: "2027-01-01T10:30", imagePath: null
   });

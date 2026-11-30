@@ -55,7 +55,7 @@ export function renderDashboard({session}) {
           el("h2", {className: "mb-4 text-xl font-bold text-primary", text: "Pedidos recientes"}),
           table([
             {label: "Pedido", render: order => el("a", {className: "font-mono font-bold text-secondary hover:underline", text: order.orderId, attrs: {href: `#/employee/orders/${encodeURIComponent(order.orderId)}`}})},
-            {label: "Cliente", render: order => el("span", {className: "font-mono", text: order.customerId})},
+            {label: "Cliente", render: order => el("span", {text: order.customerName || "Cliente no disponible"})},
             {label: "Estado", render: order => badge(statusLabel(order.status), statusTone(order.status))},
             {label: "Total", render: order => el("b", {text: money(order.total)})}
           ], orders.slice(0, 8), {empty: "No hay pedidos para mostrar."})

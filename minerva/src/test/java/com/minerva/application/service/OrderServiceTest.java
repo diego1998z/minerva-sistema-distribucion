@@ -68,6 +68,36 @@ import static org.junit.jupiter.api.Assertions.*;
 class OrderServiceTest {
 
     @Test
+    void enrichedOrderListResolvesCustomerNamesWithOneBatchCall() throws DomainException {
+        Fixture fixture = Fixture.withRole(Role.VENDEDOR);
+        Product product = fixture.productWithStock("10");
+        fixture.orders.put(fixture.order(OrderStatus.PENDIENTE, product, "1"));
+        fixture.orders.put(fixture.order(OrderStatus.PENDIENTE, product, "2"));
+
+        List<com.minerva.application.port.drivers.OrderUseCase.OrderView> views =
+                fixture.service().findAllViews(null, null, null, null);
+
+        assertEquals(2, views.size());
+        assertTrue(views.stream().allMatch(view -> "Cliente Prueba".equals(view.customerName())));
+        assertEquals(1, fixture.customers.batchCalls);
+    }
+
+    @Test
+    void enrichedOrderListUsesStableFallbackWhenCustomerCannotBeResolved() throws DomainException {
+        Fixture fixture = Fixture.withRole(Role.VENDEDOR);
+        Product product = fixture.productWithStock("10");
+        fixture.orders.put(fixture.order(OrderStatus.PENDIENTE, product, "1"));
+        fixture.customers.includeInBatch = false;
+
+        List<com.minerva.application.port.drivers.OrderUseCase.OrderView> views =
+                fixture.service().findAllViews(null, null, null, null);
+
+        assertEquals(1, views.size());
+        assertEquals("Cliente no disponible", views.getFirst().customerName());
+        assertEquals(1, fixture.customers.batchCalls);
+    }
+
+    @Test
     void confirmDecrementsStockOncePersistsNegativeMovementAndRejectsRetry() throws DomainException {
         Fixture fixture = Fixture.withRole(Role.VENDEDOR);
         Product product = fixture.productWithStock("10");
@@ -285,6 +315,8 @@ class OrderServiceTest {
 
     private static class FakeCustomerRepository implements CustomerRepository {
         final Customer customer;
+        int batchCalls;
+        boolean includeInBatch = true;
 
         FakeCustomerRepository() {
             try { this.customer = new Customer("Cliente Prueba", null); }
@@ -299,6 +331,10 @@ class OrderServiceTest {
         @Override public Optional<Customer> findById(CustomerId id) { return existsById(id) ? Optional.of(customer) : Optional.empty(); }
         @Override public Optional<Customer> findByPhoneNumber(PhoneNumber phoneNumber) { return Optional.empty(); }
         @Override public List<Customer> findAll() { return List.of(customer); }
+        @Override public List<Customer> findAllByIds(Set<CustomerId> ids) {
+            batchCalls++;
+            return includeInBatch && ids.contains(customer.getId()) ? List.of(customer) : List.of();
+        }
     }
 
     private static class FakeSaleRepository implements SaleRepository {

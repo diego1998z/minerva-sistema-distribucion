@@ -1,6 +1,7 @@
 package com.minerva.domain.entities.order;
 
 import com.minerva.domain.entities.Entity;
+import com.minerva.domain.constants.UnitOfMeasure;
 import com.minerva.domain.entities.auditEvent.ArrayAttribute;
 import com.minerva.domain.entities.auditEvent.Attribute;
 import com.minerva.domain.entities.auditEvent.NumericAttribute;
@@ -97,15 +98,25 @@ public class Order extends Entity<OrderId> {
         if (restoredTransitions != null) this.transitions.addAll(restoredTransitions);
     }
 
-    public record OrderItemCreateDTO(ProductId productId, ProductQuantity quantity, Money unitPrice) {
+    public record OrderItemCreateDTO(ProductId productId, ProductQuantity quantity, Money unitPrice,
+                                     UnitOfMeasure unitOfMeasure, String presentationLabel) {
+        public OrderItemCreateDTO(ProductId productId, ProductQuantity quantity, Money unitPrice) {
+            this(productId, quantity, unitPrice, UnitOfMeasure.UNIDAD, null);
+        }
     }
 
     public record OrderItemRestoreDTO(
             OrderDetailId orderDetailId,
             ProductId productId,
             ProductQuantity quantity,
-            Money unitPrice
+            Money unitPrice,
+            UnitOfMeasure unitOfMeasure,
+            String presentationLabel
     ) {
+        public OrderItemRestoreDTO(OrderDetailId orderDetailId, ProductId productId,
+                                   ProductQuantity quantity, Money unitPrice) {
+            this(orderDetailId, productId, quantity, unitPrice, UnitOfMeasure.UNIDAD, null);
+        }
     }
 
     public record OrderItemReadDTO(
@@ -113,7 +124,9 @@ public class Order extends Entity<OrderId> {
             OrderDetailId orderDetailId,
             ProductId productId,
             ProductQuantity quantity,
-            Money unitPrice
+            Money unitPrice,
+            UnitOfMeasure unitOfMeasure,
+            String presentationLabel
     ) {
     }
 
@@ -125,7 +138,8 @@ public class Order extends Entity<OrderId> {
             if (details.containsKey(item.productId())) {
                 throw new DomainException("El producto ya existe en el pedido. Modifique la cantidad en lugar de duplicarlo.");
             }
-            OrderDetail detail = new OrderDetail(item.productId(), item.quantity(), item.unitPrice());
+            OrderDetail detail = new OrderDetail(item.productId(), item.quantity(), item.unitPrice(),
+                    item.unitOfMeasure(), item.presentationLabel());
             details.put(item.productId(), detail);
         }
     }
@@ -138,7 +152,8 @@ public class Order extends Entity<OrderId> {
             if (details.containsKey(item.productId())) {
                 throw new DomainException("El pedido persistido contiene productos duplicados.");
             }
-            OrderDetail detail = new OrderDetail(item.orderDetailId(), item.productId(), item.quantity(), item.unitPrice());
+            OrderDetail detail = new OrderDetail(item.orderDetailId(), item.productId(), item.quantity(), item.unitPrice(),
+                    item.unitOfMeasure(), item.presentationLabel());
             details.put(item.productId(), detail);
         }
     }
@@ -258,7 +273,9 @@ public class Order extends Entity<OrderId> {
                 detail.getId(),
                 productId,
                 detail.getQuantity(),
-                detail.getUnitPrice()
+                detail.getUnitPrice(),
+                detail.getUnitOfMeasure(),
+                detail.getPresentationLabel()
         )));
         return List.copyOf(orderDetails);
     }

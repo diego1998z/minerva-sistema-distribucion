@@ -5,6 +5,8 @@ import com.minerva.application.port.driven.CurrentUserProvider;
 import com.minerva.application.port.drivers.OrderUseCase;
 import com.minerva.domain.constants.Permission;
 import com.minerva.domain.entities.auditEvent.CollectionAuditTarget;
+import com.minerva.domain.entities.customer.Customer;
+import com.minerva.domain.entities.customer.CustomerId;
 import com.minerva.domain.entities.inventory.*;
 import com.minerva.domain.entities.order.*;
 import com.minerva.domain.entities.product.*;
@@ -24,6 +26,7 @@ import java.util.stream.Collectors;
 
 @Transactional
 public class OrderService extends Service implements OrderUseCase {
+    private static final String UNKNOWN_CUSTOMER_NAME = "Cliente no disponible";
     private final OrderRepository orderRepository;
     private final InventoryMovementRepository movementRepository;
     private final ProductRepository productRepository;
@@ -50,7 +53,12 @@ public class OrderService extends Service implements OrderUseCase {
         }
         try {
             CustomerIdImpl customerId = CustomerIdImpl.fromString(command.customerId());
-            if (customerRepository.findById(customerId).isEmpty()) throw new ResourceNotFoundException("Cliente no encontrado.");
+            if (customerRepository.findActiveByIdForUpdate(customerId).isEmpty()) {
+                if (customerRepository.findById(customerId).isPresent()) {
+                    throw new ConflictException("El cliente está inactivo y no puede usarse en un pedido nuevo.");
+                }
+                throw new ResourceNotFoundException("Cliente no encontrado.");
+            }
             LinkedHashSet<ProductId> ids = parseUniqueProductIds(command.items());
             List<Product> products = productRepository.findAllByIdsOrdered(ids);
             if (products.size() != ids.size()) throw new ResourceNotFoundException("Uno o más productos no fueron encontrados.");
@@ -58,8 +66,13 @@ public class OrderService extends Service implements OrderUseCase {
             List<Order.OrderItemCreateDTO> items = new ArrayList<>();
             for (OrderItemCommand item : command.items()) {
                 ProductId id = ProductIdImpl.fromString(item.productId());
-                Money unitPrice = item.unitPrice() == null ? byId.get(id).getPrice() : new Money(item.unitPrice());
-                items.add(new Order.OrderItemCreateDTO(id, new ProductQuantity(item.quantity()), unitPrice));
+                Product product = byId.get(id);
+                ProductQuantity quantity = new ProductQuantity(item.quantity());
+                Result<Void> quantityValidation = product.validateCommercialQuantity(quantity);
+                if (quantityValidation.isFail()) throw new IllegalArgumentException(quantityValidation.getMessage());
+                Money unitPrice = item.unitPrice() == null ? product.getPrice() : new Money(item.unitPrice());
+                items.add(new Order.OrderItemCreateDTO(id, quantity, unitPrice,
+                        product.getUnitOfMeasure(), product.getPresentationLabel().orElse(null)));
             }
             Order order = new Order(customerId, items, actorId());
             orderRepository.save(order);
@@ -95,6 +108,37 @@ public class OrderService extends Service implements OrderUseCase {
             registerUserAction(Permission.ORDER_FIND_ALL, new CollectionAuditTarget(CollectionAuditTarget.Resource.ORDERS));
             return orders;
         } catch (DomainException e) { throw new IllegalArgumentException(e.getMessage(), e); }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OrderView findViewById(String orderId) {
+        return enrich(findById(orderId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<OrderView> findAllViews(OrderStatus status, String customerId, LocalDateTime from, LocalDateTime to) {
+        return enrichAll(findAll(status, customerId, from, to));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OrderView enrich(Order order) {
+        if (order == null) throw new IllegalArgumentException("El pedido no puede estar vacío.");
+        return enrichAll(List.of(order)).getFirst();
+    }
+
+    private List<OrderView> enrichAll(List<Order> orders) {
+        if (orders == null || orders.isEmpty()) return List.of();
+        Set<CustomerId> ids = orders.stream().map(Order::getCustomerId)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Map<CustomerId, String> names = customerRepository.findAllByIds(ids).stream()
+                .collect(Collectors.toMap(Customer::getId, customer -> customer.getBusinessName()
+                        .or(() -> customer.getLegalName())
+                        .orElse(customer.getFullName().getValue())));
+        return orders.stream().map(order -> new OrderView(order,
+                names.getOrDefault(order.getCustomerId(), UNKNOWN_CUSTOMER_NAME))).toList();
     }
 
     @Override @Transactional(readOnly = true)
@@ -188,7 +232,8 @@ public class OrderService extends Service implements OrderUseCase {
         try {
             List<Sale.SaleItemCreateDTO> saleItems = order.getDetails().stream()
                     .map(item -> new Sale.SaleItemCreateDTO(byId.get(item.productId()),
-                            item.quantity().getValue(), item.unitPrice().getValue())).toList();
+                            item.quantity().getValue(), item.unitPrice().getValue(),
+                            item.unitOfMeasure(), item.presentationLabel())).toList();
             Sale sale = new Sale(order.getCustomerId(), saleItems, order.getId());
             order.deliver(actor);
             orderRepository.save(order);

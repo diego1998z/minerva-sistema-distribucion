@@ -3,6 +3,7 @@ package com.minerva.integration;
 import com.minerva.domain.constants.GainStrategy;
 import com.minerva.domain.constants.ProductCategory;
 import com.minerva.domain.constants.SaleType;
+import com.minerva.domain.constants.UnitOfMeasure;
 import com.minerva.infrastructure.persistence.entity.ProductEntity;
 import com.minerva.infrastructure.persistence.repository.JpaProductRepository;
 import com.minerva.integration.support.IntegrationFixtures;
@@ -68,7 +69,9 @@ class ProductCatalogImageIntegrationTest extends IntegrationTest {
 
         api.get("/api/v1/products", adminJwt)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].imageUrl").value("/assets/products/arroz-extra.webp"));
+                .andExpect(jsonPath("$[0].imageUrl").value("/assets/products/arroz-extra.webp"))
+                .andExpect(jsonPath("$[0].unitOfMeasure").value("CAJA"))
+                .andExpect(jsonPath("$[0].presentationLabel").value("Caja x12"));
 
         api.get("/api/v1/customer/catalog", customerJwt)
                 .andExpect(status().isOk())
@@ -113,6 +116,8 @@ class ProductCatalogImageIntegrationTest extends IntegrationTest {
         request.put("reorderLevel", new BigDecimal("2"));
         request.put("barCode", "7791000000010");
         request.put("saleType", "UNIDAD");
+        request.put("unitOfMeasure", "CAJA");
+        request.put("presentationLabel", "Caja x12");
         request.put("productCategory", "OTROS");
         request.put("purchasedFromSupplierId", supplierId.toString());
         request.put("purchaseUnitPrice", new BigDecimal("10"));
@@ -125,7 +130,8 @@ class ProductCatalogImageIntegrationTest extends IntegrationTest {
     private ProductEntity entity(UUID id, String sku, String name, String barcode, String imagePath) {
         return new ProductEntity(id, null, sku, name, GainStrategy.PORCENTAJE, new BigDecimal("20"),
                 new BigDecimal("5"), new BigDecimal("10"), new BigDecimal("2"), barcode,
-                SaleType.UNIDAD, ProductCategory.OTROS, IntegrationFixtures.FIXED_TIME, imagePath);
+                SaleType.UNIDAD, ProductCategory.OTROS, IntegrationFixtures.FIXED_TIME, imagePath,
+                UnitOfMeasure.UNIDAD, null);
     }
 
     private long count(String sql) {

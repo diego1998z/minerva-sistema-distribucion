@@ -3,6 +3,7 @@ package com.minerva.infrastructure.rest.controller;
 import com.minerva.application.port.drivers.SaleUseCase;
 import com.minerva.domain.constants.PaymentMethod;
 import com.minerva.domain.constants.ProductReturnReason;
+import com.minerva.domain.constants.UnitOfMeasure;
 import com.minerva.domain.entities.sale.ProductReturn;
 import com.minerva.domain.entities.sale.Sale;
 import com.minerva.domain.entities.sale.CreditNote;
@@ -61,20 +62,20 @@ public class SaleController {
 
     @GetMapping("/{saleId}")
     public ResponseEntity<?> findById(@PathVariable String saleId) {
-        return saleService.findSaleById(saleId)
+        return saleService.findSaleViewById(saleId)
                 .map(sale -> ResponseEntity.ok(mapToResponse(sale)))
                 .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada."));
     }
 
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<List<SaleResponse>> findByCustomer(@PathVariable String customerId) {
-        return ResponseEntity.ok(saleService.findSalesByCustomerId(customerId).stream()
+        return ResponseEntity.ok(saleService.findSaleViewsByCustomerId(customerId).stream()
                 .map(this::mapToResponse).toList());
     }
 
     @GetMapping
     public ResponseEntity<List<SaleResponse>> findAll() {
-        return ResponseEntity.ok(saleService.findAllSales().stream().map(this::mapToResponse).toList());
+        return ResponseEntity.ok(saleService.findAllSaleViews().stream().map(this::mapToResponse).toList());
     }
 
     @PostMapping("/details/{saleDetailId}/returns")
@@ -141,13 +142,16 @@ public class SaleController {
         return new SaleUseCase.PaymentCommand(payment.amount(), payment.paymentMethod());
     }
 
-    private SaleResponse mapToResponse(Sale sale) {
+    private SaleResponse mapToResponse(SaleUseCase.SaleView view) {
+        Sale sale = view.sale();
         List<SaleDetailResponse> details = sale.getSaleDetails().stream()
                 .map(detail -> new SaleDetailResponse(
                         detail.saleDetailId().getIdValueAsString(),
                         detail.productId().getIdValueAsString(),
                         detail.productQuantity().getValue(),
-                        detail.unitPrice().getValue()
+                        detail.unitPrice().getValue(),
+                        detail.unitOfMeasure(),
+                        detail.presentationLabel()
                 )).toList();
         List<PaymentResponse> payments = sale.getPays().stream()
                 .map(payment -> new PaymentResponse(
@@ -160,6 +164,7 @@ public class SaleController {
         return new SaleResponse(
                 sale.getId().getIdValueAsString(),
                 sale.getCustomerId().getIdValueAsString(),
+                view.customerName(),
                 sale.getRegistrationDate(),
                 sale.calculateTotal().getValue(),
                 sale.calculateTotalPaid().getValue(),
@@ -230,6 +235,7 @@ public class SaleController {
     public record SaleResponse(
             String saleId,
             String customerId,
+            String customerName,
             LocalDateTime registrationDate,
             BigDecimal total,
             BigDecimal totalPaid,
@@ -254,7 +260,9 @@ public class SaleController {
             String saleDetailId,
             String productId,
             BigDecimal quantity,
-            BigDecimal unitPrice
+            BigDecimal unitPrice,
+            UnitOfMeasure unitOfMeasure,
+            String presentationLabel
     ) {}
 
     public record PaymentResponse(

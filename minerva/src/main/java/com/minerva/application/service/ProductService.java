@@ -9,6 +9,7 @@ import com.minerva.domain.constants.InventoryLossReason;
 import com.minerva.domain.constants.Permission;
 import com.minerva.domain.constants.ProductCategory;
 import com.minerva.domain.constants.SaleType;
+import com.minerva.domain.constants.UnitOfMeasure;
 import com.minerva.domain.entities.auditEvent.CollectionAuditTarget;
 import com.minerva.domain.entities.product.Product;
 import com.minerva.domain.entities.product.InventoryLoss;
@@ -74,13 +75,19 @@ public class ProductService extends Service implements ProductUseCase {
             BigDecimal purchaseUnitPrice,
             BigDecimal purchaseQuantity,
             LocalDateTime purchaseExpirationDate,
-            String imagePath
+            String imagePath,
+            UnitOfMeasure unitOfMeasure,
+            String presentationLabel
     ) throws UnauthorizedActionException {
         requirePermission(Permission.PRODUCT_REGISTER, "registrar productos");
 
         try {
             SupplierId supplierId = SupplierIdImpl.fromString(purchasedFromSupplierId);
-            if (!supplierRepository.existsById(supplierId)) {
+            if (supplierRepository.findActiveByIdForUpdate(supplierId).isEmpty()) {
+                if (supplierRepository.findById(supplierId).isPresent()) {
+                    throw new com.minerva.application.exceptions.ConflictException(
+                            "El proveedor está inactivo y no puede usarse en una compra nueva.");
+                }
                 throw new ResourceNotFoundException("Proveedor no encontrado.");
             }
 
@@ -95,7 +102,9 @@ public class ProductService extends Service implements ProductUseCase {
                     purchaseQuantity,
                     productCategory,
                     purchaseUnitPrice,
-                    imagePath
+                    imagePath,
+                    unitOfMeasure == null ? UnitOfMeasure.legacyDefault(saleType) : unitOfMeasure,
+                    presentationLabel
             );
 
             if (productRepository.existsBySku(product.getSku())) {
@@ -152,7 +161,11 @@ public class ProductService extends Service implements ProductUseCase {
             if (productOptional.isEmpty()) {
                 throw new ResourceNotFoundException("Producto no encontrado.");
             }
-            if (!supplierRepository.existsById(parsedSupplierId)) {
+            if (supplierRepository.findActiveByIdForUpdate(parsedSupplierId).isEmpty()) {
+                if (supplierRepository.findById(parsedSupplierId).isPresent()) {
+                    throw new com.minerva.application.exceptions.ConflictException(
+                            "El proveedor está inactivo y no puede usarse en una entrada nueva.");
+                }
                 throw new ResourceNotFoundException("Proveedor no encontrado.");
             }
 

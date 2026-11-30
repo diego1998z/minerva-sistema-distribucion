@@ -22,14 +22,14 @@ class PersistenceConstraintIntegrationTest extends IntegrationTest {
         IntegrationFixtures.OrderFixture order = fixtures.order(customer, product);
 
         assertThrows(DataIntegrityViolationException.class, () -> jdbcTemplate.update("""
-                INSERT INTO order_detail (order_detail_id, id_order, id_product, quantity, unit_price)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO order_detail (order_detail_id, id_order, id_product, quantity, unit_price, unit_of_measure)
+                VALUES (?, ?, ?, ?, ?, CAST('UNIDAD' AS unit_of_measure))
                 """, UUID.randomUUID(), order.id(), product.id(), new BigDecimal("1.000"), new BigDecimal("12.00")));
         assertEquals(1, count("SELECT COUNT(*) FROM order_detail"));
 
         assertThrows(DataIntegrityViolationException.class, () -> jdbcTemplate.update("""
-                INSERT INTO order_detail (order_detail_id, id_order, id_product, quantity, unit_price)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO order_detail (order_detail_id, id_order, id_product, quantity, unit_price, unit_of_measure)
+                VALUES (?, ?, ?, ?, ?, CAST('UNIDAD' AS unit_of_measure))
                 """, UUID.randomUUID(), order.id(), secondProduct.id(),
                 new BigDecimal("-1.000"), new BigDecimal("12.00")));
         assertEquals(1, count("SELECT COUNT(*) FROM order_detail"));

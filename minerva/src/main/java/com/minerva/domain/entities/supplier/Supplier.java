@@ -16,12 +16,14 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 public class Supplier extends Entity<SupplierId> {
-    private final SupplierName supplierName;
+    private SupplierName supplierName;
     // Puede ser null
     private RUC ruc;
     private PhoneNumber phoneNumber;
     // ------------
     private final LocalDateTime registrationDate;
+    private boolean active;
+    private final Long version;
 
     public Supplier(String supplierName, String ruc, String phoneNumber) throws DomainException {
         super(SupplierIdImpl.generate());
@@ -29,19 +31,29 @@ public class Supplier extends Entity<SupplierId> {
         if (phoneNumber != null) this.phoneNumber = new PhoneNumber(phoneNumber);
         this.supplierName = new SupplierName(supplierName);
         this.registrationDate = LocalDateTime.now();
+        this.active = true;
+        this.version = null;
     }
 
     public Supplier(UUID supplierId, String supplierName, String ruc, String phoneNumber, LocalDateTime registrationDate) {
-        this(restoreId(supplierId), restoreName(supplierName), restoreRuc(ruc), restorePhoneNumber(phoneNumber), registrationDate);
+        this(supplierId, supplierName, ruc, phoneNumber, registrationDate, true, 0L);
+    }
+
+    public Supplier(UUID supplierId, String supplierName, String ruc, String phoneNumber,
+                    LocalDateTime registrationDate, boolean active, Long version) {
+        this(restoreId(supplierId), restoreName(supplierName), restoreRuc(ruc), restorePhoneNumber(phoneNumber),
+                registrationDate, active, version);
     }
 
     private Supplier(SupplierId supplierId, SupplierName supplierName, RUC ruc,
-                     PhoneNumber phoneNumber, LocalDateTime registrationDate) {
+                     PhoneNumber phoneNumber, LocalDateTime registrationDate, boolean active, Long version) {
         super(supplierId);
         this.supplierName = supplierName;
         this.ruc = ruc;
         this.phoneNumber = phoneNumber;
         this.registrationDate = registrationDate;
+        this.active = active;
+        this.version = version;
     }
 
     private static SupplierId restoreId(UUID supplierId) {
@@ -90,6 +102,37 @@ public class Supplier extends Entity<SupplierId> {
         }
     }
 
+    public Result<Void> updateSupplierName(String value) {
+        try {
+            SupplierName updated = new SupplierName(value);
+            if (Objects.equals(supplierName, updated)) return Result.fail("El nuevo nombre es igual al actual.");
+            supplierName = updated;
+            return Result.success(null);
+        } catch (InvalidDomainArgumentException exception) {
+            return Result.fail(exception.getMessage());
+        }
+    }
+
+    public Result<Void> updateProfile(String supplierName, String ruc, String phoneNumber) {
+        try {
+            SupplierName updatedName = new SupplierName(supplierName);
+            RUC updatedRuc = normalizeNullable(ruc) == null ? null : new RUC(ruc.trim());
+            PhoneNumber updatedPhone = normalizeNullable(phoneNumber) == null ? null : new PhoneNumber(phoneNumber.trim());
+            this.supplierName = updatedName;
+            this.ruc = updatedRuc;
+            this.phoneNumber = updatedPhone;
+            return Result.success(null);
+        } catch (InvalidDomainArgumentException exception) {
+            return Result.fail(exception.getMessage());
+        }
+    }
+
+    private static String normalizeNullable(String value) {
+        if (value == null) return null;
+        String normalized = value.trim();
+        return normalized.isEmpty() ? null : normalized;
+    }
+
     public Result<Void> updateRuc(String newRuc) {
         try {
             RUC newRucValue = new RUC(newRuc);
@@ -114,6 +157,22 @@ public class Supplier extends Entity<SupplierId> {
         return registrationDate;
     }
 
+    public boolean isActive() { return active; }
+
+    public Long getVersion() { return version; }
+
+    public Result<Void> deactivate() {
+        if (!active) return Result.fail("El proveedor ya está inactivo.");
+        active = false;
+        return Result.success(null);
+    }
+
+    public Result<Void> reactivate() {
+        if (active) return Result.fail("El proveedor ya está activo.");
+        active = true;
+        return Result.success(null);
+    }
+
     public Optional<RUC> getRuc() {
         return Optional.ofNullable(ruc);
     }
@@ -130,6 +189,7 @@ public class Supplier extends Entity<SupplierId> {
         attributes.add(new StringAttribute("registrationDate", registrationDate));
         if (ruc != null) attributes.add(new StringAttribute(ruc));
         if (phoneNumber != null) attributes.add(new StringAttribute(phoneNumber));
+        attributes.add(new StringAttribute("active", Boolean.toString(active)));
         return attributes;
     }
 }

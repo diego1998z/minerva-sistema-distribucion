@@ -3,6 +3,7 @@ package com.minerva.infrastructure.persistence.entity;
 import com.minerva.domain.constants.GainStrategy;
 import com.minerva.domain.constants.ProductCategory;
 import com.minerva.domain.constants.SaleType;
+import com.minerva.domain.constants.UnitOfMeasure;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -71,5 +72,13 @@ public class ProductEntity {
 
     @Column(name = "image_path", length = 120)
     private String imagePath;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "unit_of_measure", nullable = false)
+    private UnitOfMeasure unitOfMeasure;
+
+    @Column(name = "presentation_label", length = 100)
+    private String presentationLabel;
 }
 

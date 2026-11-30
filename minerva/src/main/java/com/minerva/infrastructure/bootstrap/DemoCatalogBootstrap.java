@@ -3,6 +3,7 @@ package com.minerva.infrastructure.bootstrap;
 import com.minerva.domain.constants.GainStrategy;
 import com.minerva.domain.constants.ProductCategory;
 import com.minerva.domain.constants.SaleType;
+import com.minerva.domain.constants.UnitOfMeasure;
 import com.minerva.domain.entities.product.Product;
 import com.minerva.domain.entities.inventory.InventoryMovement;
 import com.minerva.domain.entities.inventory.InventoryMovementSource;
@@ -153,32 +154,35 @@ public class DemoCatalogBootstrap implements ApplicationRunner {
 
     private static final LocalDateTime NOW = LocalDateTime.now();
     private static final List<DemoProduct> CATALOG = List.of(
-            d("ARRO-0001-DEMO", "Arroz Extra", "arroz-extra.webp", SaleType.UNIDAD, ProductCategory.ABARROTES_SECOS, "Andes Alimentos", "7750000000001", "4.20", "25", "40", "10", 18),
-            d("AZUC-0002-DEMO", "Azucar Rubia", "azucar-rubia.webp", SaleType.GRANEL, ProductCategory.ABARROTES_SECOS, "Andes Alimentos", null, "3.10", "30", "25.500", "5", 18),
-            d("ACEI-0003-DEMO", "Aceite Vegetal", "aceite-vegetal.webp", SaleType.UNIDAD, ProductCategory.ABARROTES_SECOS, "Andes Alimentos", "7750000000003", "8.50", "20", "24", "6", 12),
-            d("AGUA-0004-DEMO", "Agua Mineral", "agua-mineral.webp", SaleType.UNIDAD, ProductCategory.BEBIDAS, "Costa Bebidas", "7750000000004", "1.20", "40", "60", "12", 24),
-            d("CAFE-0005-DEMO", "Cafe Molido", "cafe-molido.webp", SaleType.UNIDAD, ProductCategory.CAFE_INFUSIONES, "Costa Bebidas", "7750000000005", "12.00", "25", "18", "5", 12),
-            d("LECH-0006-DEMO", "Leche Entera", "leche-entera.webp", SaleType.UNIDAD, ProductCategory.LACTEOS, "Sierra Lacteos", "7750000000006", "3.40", "20", "30", "8", 6),
-            d("DETE-0007-DEMO", "Detergente Floral", "detergente-floral.webp", SaleType.UNIDAD, ProductCategory.LIMPIEZA_HOGAR, "Hogar Limpio", "7750000000007", "6.80", "30", "20", "5", 0),
-            d("JABO-0008-DEMO", "Jabon Neutro", "jabon-neutro.webp", SaleType.UNIDAD, ProductCategory.CUIDADO_PERSONAL, "Cuidado Diario", "7750000000008", "2.10", "35", "36", "10", 0),
-            d("PANA-0009-DEMO", "Panales Bebe", "panales-bebe.webp", SaleType.UNIDAD, ProductCategory.BEBES, "Cuidado Diario", "7750000000009", "24.00", "20", "12", "4", 0),
-            d("GALL-0010-DEMO", "Galletas Vainilla", "galletas-vainilla.webp", SaleType.UNIDAD, ProductCategory.SNACKS_GOLOSINAS, "Costa Bebidas", "7750000000010", "1.80", "35", "48", "12", 10),
-            d("ALIM-0011-DEMO", "Alimento Canino", "alimento-canino.webp", SaleType.GRANEL, ProductCategory.MASCOTAS, "Mundo Mascotas", null, "7.50", "25", "35.000", "8", 12));
+            d("ARRO-0001-DEMO", "Arroz Extra", "arroz-extra.webp", SaleType.UNIDAD, UnitOfMeasure.PAQUETE, "Bolsa de 1 kg", ProductCategory.ABARROTES_SECOS, "Andes Alimentos", "7750000000001", "4.20", "25", "40", "10", 18),
+            d("AZUC-0002-DEMO", "Azucar Rubia", "azucar-rubia.webp", SaleType.GRANEL, UnitOfMeasure.KG, "A granel", ProductCategory.ABARROTES_SECOS, "Andes Alimentos", null, "3.10", "30", "25.500", "5", 18),
+            d("ACEI-0003-DEMO", "Aceite Vegetal", "aceite-vegetal.webp", SaleType.UNIDAD, UnitOfMeasure.BOTELLA, "Botella de 1 L", ProductCategory.ABARROTES_SECOS, "Andes Alimentos", "7750000000003", "8.50", "20", "24", "6", 12),
+            d("AGUA-0004-DEMO", "Agua Mineral", "agua-mineral.webp", SaleType.UNIDAD, UnitOfMeasure.BOTELLA, "Botella de 625 ml", ProductCategory.BEBIDAS, "Costa Bebidas", "7750000000004", "1.20", "40", "60", "12", 24),
+            d("CAFE-0005-DEMO", "Cafe Molido", "cafe-molido.webp", SaleType.UNIDAD, UnitOfMeasure.PAQUETE, "Paquete de 250 g", ProductCategory.CAFE_INFUSIONES, "Costa Bebidas", "7750000000005", "12.00", "25", "18", "5", 12),
+            d("LECH-0006-DEMO", "Leche Entera", "leche-entera.webp", SaleType.UNIDAD, UnitOfMeasure.CAJA, "Caja de 1 L", ProductCategory.LACTEOS, "Sierra Lacteos", "7750000000006", "3.40", "20", "30", "8", 6),
+            d("DETE-0007-DEMO", "Detergente Floral", "detergente-floral.webp", SaleType.UNIDAD, UnitOfMeasure.BOTELLA, "Botella", ProductCategory.LIMPIEZA_HOGAR, "Hogar Limpio", "7750000000007", "6.80", "30", "20", "5", 0),
+            d("JABO-0008-DEMO", "Jabon Neutro", "jabon-neutro.webp", SaleType.UNIDAD, UnitOfMeasure.UNIDAD, "Barra", ProductCategory.CUIDADO_PERSONAL, "Cuidado Diario", "7750000000008", "2.10", "35", "36", "10", 0),
+            d("PANA-0009-DEMO", "Panales Bebe", "panales-bebe.webp", SaleType.UNIDAD, UnitOfMeasure.PAQUETE, "Paquete", ProductCategory.BEBES, "Cuidado Diario", "7750000000009", "24.00", "20", "12", "4", 0),
+            d("GALL-0010-DEMO", "Galletas Vainilla", "galletas-vainilla.webp", SaleType.UNIDAD, UnitOfMeasure.PAQUETE, "Paquete", ProductCategory.SNACKS_GOLOSINAS, "Costa Bebidas", "7750000000010", "1.80", "35", "48", "12", 10),
+            d("ALIM-0011-DEMO", "Alimento Canino", "alimento-canino.webp", SaleType.GRANEL, UnitOfMeasure.KG, "A granel", ProductCategory.MASCOTAS, "Mundo Mascotas", null, "7.50", "25", "35.000", "8", 12));
 
-    private static DemoProduct d(String sku, String name, String asset, SaleType saleType, ProductCategory category,
+    private static DemoProduct d(String sku, String name, String asset, SaleType saleType,
+                                 UnitOfMeasure unitOfMeasure, String presentationLabel, ProductCategory category,
                                  String supplier, String barcode, String cost, String gain, String stock,
                                  String reorder, int expirationMonths) {
-        return new DemoProduct(sku, name, "products/" + asset, saleType, category, supplier, barcode,
+        return new DemoProduct(sku, name, "products/" + asset, saleType, unitOfMeasure, presentationLabel,
+                category, supplier, barcode,
                 new BigDecimal(cost), new BigDecimal(gain), new BigDecimal(stock), new BigDecimal(reorder),
                 expirationMonths == 0 ? null : NOW.plusMonths(expirationMonths));
     }
 
     private record DemoProduct(String sku, String name, String imagePath, SaleType saleType,
+                               UnitOfMeasure unitOfMeasure, String presentationLabel,
                                ProductCategory category, String supplier, String barcode, BigDecimal cost,
                                BigDecimal gain, BigDecimal stock, BigDecimal reorder, LocalDateTime expiration) {
         Product toProduct() throws DomainException {
             return new Product(sku, name, GainStrategy.PORCENTAJE, gain, reorder, barcode, saleType,
-                    stock, category, cost, imagePath);
+                    stock, category, cost, imagePath, unitOfMeasure, presentationLabel);
         }
     }
 }

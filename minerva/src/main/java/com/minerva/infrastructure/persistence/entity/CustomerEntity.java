@@ -52,4 +52,11 @@ public class CustomerEntity {
 
     @Column(name = "default_delivery_phone", length = 20)
     private String defaultDeliveryPhone;
+
+    @Column(name = "active", nullable = false)
+    private boolean active;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
 }

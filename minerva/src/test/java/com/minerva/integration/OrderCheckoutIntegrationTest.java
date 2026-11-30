@@ -18,6 +18,10 @@ class OrderCheckoutIntegrationTest extends IntegrationTest {
     void checkoutUsesAuthenticatedCustomerAuthoritativePriceAndDefaultDeliveryData() throws Exception {
         IntegrationFixtures.UserFixture customer = fixtures.approvedCustomerUser();
         IntegrationFixtures.ProductFixture product = fixtures.product(new BigDecimal("10.000"));
+        jdbcTemplate.update("""
+                UPDATE product SET unit_of_measure = CAST('BOTELLA' AS unit_of_measure),
+                    presentation_label = 'Botella de 625 ml' WHERE product_id = ?
+                """, product.id());
         String jwt = api.login(customer);
 
         String response = api.post("/api/v1/customer/orders", jwt, Map.of(
@@ -32,6 +36,8 @@ class OrderCheckoutIntegrationTest extends IntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("PENDIENTE"))
                 .andExpect(jsonPath("$.details[0].unitPrice").value(12.0))
+                .andExpect(jsonPath("$.details[0].unitOfMeasure").value("BOTELLA"))
+                .andExpect(jsonPath("$.details[0].presentationLabel").value("Botella de 625 ml"))
                 .andExpect(jsonPath("$.details[0].subtotal").value(24.0))
                 .andExpect(jsonPath("$.total").value(24.0))
                 .andExpect(jsonPath("$.deliveryAddress").value("Av. Entregas 200"))
@@ -40,8 +46,17 @@ class OrderCheckoutIntegrationTest extends IntegrationTest {
                 .andReturn().getResponse().getContentAsString();
 
         String orderId = json.text(response, "orderId");
+        jdbcTemplate.update("""
+                UPDATE product SET unit_of_measure = CAST('CAJA' AS unit_of_measure),
+                    presentation_label = 'Caja x12' WHERE product_id = ?
+                """, product.id());
+        api.get("/api/v1/customer/orders/" + orderId, jwt)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.details[0].unitOfMeasure").value("BOTELLA"))
+                .andExpect(jsonPath("$.details[0].presentationLabel").value("Botella de 625 ml"));
         Map<String, Object> persisted = jdbcTemplate.queryForMap("""
                 SELECT o.id_customer, o.status::text AS status, d.quantity, d.unit_price,
+                       d.unit_of_measure::text AS unit_of_measure, d.presentation_label,
                        o.delivery_address, o.delivery_contact, o.delivery_phone
                 FROM customer_order o
                 JOIN order_detail d ON d.id_order = o.order_id
@@ -51,6 +66,8 @@ class OrderCheckoutIntegrationTest extends IntegrationTest {
         assertEquals("PENDIENTE", persisted.get("status"));
         assertDecimal("2.000", persisted.get("quantity"));
         assertDecimal("12.00", persisted.get("unit_price"));
+        assertEquals("BOTELLA", persisted.get("unit_of_measure"));
+        assertEquals("Botella de 625 ml", persisted.get("presentation_label"));
         assertEquals("Av. Entregas 200", persisted.get("delivery_address"));
         assertEquals("Contacto Test", persisted.get("delivery_contact"));
         assertEquals("922222222", persisted.get("delivery_phone"));

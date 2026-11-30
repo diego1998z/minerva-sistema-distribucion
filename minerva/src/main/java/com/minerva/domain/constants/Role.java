@@ -10,6 +10,7 @@ public enum Role {
     VENDEDOR(Set.of(
             Permission.CUSTOMER_REGISTER,
             Permission.CUSTOMER_UPDATE_PHONE_NUMBER,
+            Permission.CUSTOMER_UPDATE,
             Permission.CUSTOMER_FIND_BY_ID,
             Permission.CUSTOMER_FIND_BY_PHONE_NUMBER,
             Permission.CUSTOMER_GET_ALL,
@@ -56,6 +57,7 @@ public enum Role {
             Permission.SUPPLIER_REGISTER,
             Permission.SUPPLIER_UPDATE_PHONE_NUMBER,
             Permission.SUPPLIER_UPDATE_RUC,
+            Permission.SUPPLIER_UPDATE,
             Permission.SUPPLIER_FIND_ALL,
             Permission.SUPPLIER_FIND_BY_ID,
             Permission.SUPPLIER_FIND_BY_RUC,

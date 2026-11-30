@@ -8,6 +8,8 @@ import com.minerva.application.port.drivers.SaleUseCase;
 import com.minerva.domain.constants.Permission;
 import com.minerva.domain.constants.ProductReturnReason;
 import com.minerva.domain.entities.auditEvent.CollectionAuditTarget;
+import com.minerva.domain.entities.customer.Customer;
+import com.minerva.domain.entities.customer.CustomerId;
 import com.minerva.domain.entities.product.Product;
 import com.minerva.domain.entities.product.ProductId;
 import com.minerva.domain.entities.inventory.InventoryMovement;
@@ -43,6 +45,7 @@ import java.util.stream.Collectors;
 
 @Transactional
 public class SaleService extends Service implements SaleUseCase {
+    private static final String UNKNOWN_CUSTOMER_NAME = "Cliente no disponible";
     private final SaleRepository saleRepository;
     private final CustomerRepository customerRepository;
     private final ProductRepository productRepository;
@@ -67,7 +70,12 @@ public class SaleService extends Service implements SaleUseCase {
 
         try {
             CustomerIdImpl customerId = CustomerIdImpl.fromString(customerIdValue);
-            if (customerRepository.findById(customerId).isEmpty()) throw new ResourceNotFoundException("Cliente no encontrado.");
+            if (customerRepository.findActiveByIdForUpdate(customerId).isEmpty()) {
+                if (customerRepository.findById(customerId).isPresent()) {
+                    throw new ConflictException("El cliente está inactivo y no puede usarse en una venta nueva.");
+                }
+                throw new ResourceNotFoundException("Cliente no encontrado.");
+            }
             if (items == null || items.isEmpty()) return Result.fail("La venta debe tener al menos un item.");
 
             Set<ProductId> productIds = new LinkedHashSet<>();
@@ -84,9 +92,13 @@ public class SaleService extends Service implements SaleUseCase {
             List<Sale.SaleItemCreateDTO> saleItems = new ArrayList<>(items.size());
             for (SaleItemCommand item : items) {
                 ProductId productId = ProductIdImpl.fromString(item.productId());
+                Product product = productsById.get(productId);
+                ProductQuantity quantity = new ProductQuantity(item.quantity());
+                Result<Void> quantityValidation = product.validateCommercialQuantity(quantity);
+                if (quantityValidation.isFail()) return quantityValidation;
                 saleItems.add(new Sale.SaleItemCreateDTO(
-                        productsById.get(productId),
-                        item.quantity(),
+                        product,
+                        quantity.getValue(),
                         item.unitPrice()
                 ));
             }
@@ -183,6 +195,36 @@ public class SaleService extends Service implements SaleUseCase {
         registerUserAction(Permission.SALE_FIND_ALL,
                 new CollectionAuditTarget(CollectionAuditTarget.Resource.SALES));
         return sales;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<SaleView> findSaleViewById(String saleId) throws UnauthorizedActionException {
+        return findSaleById(saleId).map(sale -> enrichSales(List.of(sale)).getFirst());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SaleView> findSaleViewsByCustomerId(String customerId) throws UnauthorizedActionException {
+        return enrichSales(findSalesByCustomerId(customerId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SaleView> findAllSaleViews() throws UnauthorizedActionException {
+        return enrichSales(findAllSales());
+    }
+
+    private List<SaleView> enrichSales(List<Sale> sales) {
+        if (sales == null || sales.isEmpty()) return List.of();
+        Set<CustomerId> customerIds = sales.stream().map(Sale::getCustomerId)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Map<CustomerId, String> names = customerRepository.findAllByIds(customerIds).stream()
+                .collect(Collectors.toMap(Customer::getId, customer -> customer.getBusinessName()
+                        .or(() -> customer.getLegalName())
+                        .orElse(customer.getFullName().getValue())));
+        return sales.stream().map(sale -> new SaleView(sale,
+                names.getOrDefault(sale.getCustomerId(), UNKNOWN_CUSTOMER_NAME))).toList();
     }
 
     @Transactional
