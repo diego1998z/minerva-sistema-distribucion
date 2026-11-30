@@ -36,7 +36,7 @@ public class Supplier extends Entity<SupplierId> {
     }
 
     public Supplier(UUID supplierId, String supplierName, String ruc, String phoneNumber, LocalDateTime registrationDate) {
-        this(supplierId, supplierName, ruc, phoneNumber, registrationDate, true, 0L);
+        this(supplierId, supplierName, ruc, phoneNumber, registrationDate, true, null);
     }
 
     public Supplier(UUID supplierId, String supplierName, String ruc, String phoneNumber,

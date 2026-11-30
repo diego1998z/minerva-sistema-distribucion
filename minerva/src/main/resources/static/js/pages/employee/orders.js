@@ -1,6 +1,7 @@
 import {request} from "../../core/api.js";
 import {el} from "../../core/dom.js";
 import {money, dateTime, statusLabel} from "../../core/format.js";
+import {presentationLabel} from "../../core/unit-format.mjs";
 import {employeeShell} from "../../ui/shells.js";
 import {badge, button, card, errorState, heading, loadingState, table} from "../../ui/components.js";
 
@@ -27,6 +28,9 @@ export function renderEmployeeOrders({session, query}) {
             el("b", {text: order.customerName || "Cliente no disponible"}),
             !order.customerName ? el("p", {className: "font-mono text-xs text-on-surface-variant", text: order.customerId}) : null
           ])},
+          {label: "Presentaciones", render: order => el("span", {
+            text: [...new Set((order.details ?? []).map(presentationLabel))].join(", ") || "—"
+          })},
           {label: "Fecha", render: order => el("span", {text: dateTime(order.registrationDate)})},
           {label: "Estado", render: order => badge(statusLabel(order.status), tone(order.status))},
           {label: "Total", render: order => el("b", {text: money(order.total)})}

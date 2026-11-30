@@ -63,7 +63,7 @@ public class Customer extends Entity<CustomerId> {
             String defaultDeliveryPhone
     ) {
         this(customerId, fullName, phoneNumber, registrationDate, businessName, legalName, ruc, address,
-                defaultDeliveryAddress, defaultDeliveryContact, defaultDeliveryPhone, true, 0L);
+                defaultDeliveryAddress, defaultDeliveryContact, defaultDeliveryPhone, true, null);
     }
 
     public Customer(

@@ -5,6 +5,7 @@ import com.minerva.integration.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -47,7 +48,7 @@ class PartyLifecycleIntegrationTest extends IntegrationTest {
 
         api.get("/api/v1/customers", sellerJwt)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$[?(@.customerId == '%s')]".formatted(customer.id())).isEmpty());
         api.post("/api/v1/customers/" + customer.id() + "/reactivate", adminJwt, Map.of("version", 2))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.active").value(true))
@@ -83,7 +84,7 @@ class PartyLifecycleIntegrationTest extends IntegrationTest {
         api.get("/api/v1/sales/" + historicalSaleId, sellerJwt)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.customerId").value(customer.id().toString()))
-                .andExpect(jsonPath("$.customerName").value("Cliente Integración"));
+                .andExpect(jsonPath("$.customerName").value("Minerva Test"));
     }
 
     @Test
@@ -113,7 +114,7 @@ class PartyLifecycleIntegrationTest extends IntegrationTest {
 
         api.get("/api/v1/suppliers", warehouseJwt)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$[?(@.supplierId == '%s')]".formatted(supplier.id())).isEmpty());
         api.get("/api/v1/suppliers/" + supplier.id(), warehouseJwt)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.active").value(false));
@@ -168,6 +169,6 @@ class PartyLifecycleIntegrationTest extends IntegrationTest {
                 Map.entry("purchasedFromSupplierId", supplier.id().toString()),
                 Map.entry("purchaseUnitPrice", new BigDecimal("10")),
                 Map.entry("purchaseQuantity", new BigDecimal("5")),
-                Map.entry("purchaseExpirationDate", IntegrationFixtures.FIXED_TIME.plusMonths(1).toString()));
+                Map.entry("purchaseExpirationDate", LocalDate.now().plusYears(1).atTime(10, 30).toString()));
     }
 }

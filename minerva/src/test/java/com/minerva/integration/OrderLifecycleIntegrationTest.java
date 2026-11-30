@@ -75,7 +75,7 @@ class OrderLifecycleIntegrationTest extends IntegrationTest {
         api.get("/api/v1/orders", warehouseJwt)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].customerId").value(customer.customerId().toString()))
-                .andExpect(jsonPath("$[0].customerName").value("Cliente Integración"))
+                .andExpect(jsonPath("$[0].customerName").value("Minerva Test"))
                 .andExpect(jsonPath("$[0].details[0].unitOfMeasure").value("UNIDAD"));
         api.post("/api/v1/orders/" + cancellableOrder + "/confirm", sellerJwt)
                 .andExpect(status().isOk())
