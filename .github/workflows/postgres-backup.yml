@@ -35,7 +35,7 @@ jobs:
       MINERVA_BACKUP_ENCRYPTION_PASSWORD: ${{ secrets.BACKUP_ENCRYPTION_PASSWORD }}
       PGSSLMODE: require
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Install PostgreSQL client
         shell: bash
